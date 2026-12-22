@@ -1,0 +1,347 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { z } from "zod";
+import {
+  type ActionState,
+  failed,
+  invalid,
+  notSaved,
+} from "@/lib/actions/result";
+import { addImage, removeImage, updateImage } from "@/features/listings/manage";
+import { requireAdmin } from "@/lib/auth/admin";
+import {
+  categorySchema,
+  idSchema,
+  listingActions,
+  listingSchema,
+  memberSchema,
+  newOrganizationSchema,
+  organizationActions,
+  organizationSchema,
+  reasonSchema,
+  rfqStatuses,
+  slugify,
+} from "@/lib/validation/admin";
+
+// Every action checks the admin again and validates its input, including the
+// ids bound to the form. The database enforces the same rules once more.
+
+function done(success: string): ActionState {
+  // Everything, because public and supplier pages show the same records.
+  revalidatePath("/", "layout");
+  return { success };
+}
+
+function finish(result: ActionState): ActionState {
+  return result.success ? done(result.success) : result;
+}
+
+// Listings ---------------------------------------------------------------------
+
+export async function createListing(
+  _: ActionState,
+  form: FormData,
+): Promise<ActionState> {
+  const { supabase } = await requireAdmin();
+  const owner = z
+    .uuid("Choose the supplier that owns this listing")
+    .safeParse(form.get("organization_id"));
+  const input = listingSchema.safeParse(Object.fromEntries(form));
+  if (!owner.success) return invalid(owner.error);
+  if (!input.success) return invalid(input.error);
+
+  const slug = input.data.slug || slugify(input.data.title);
+  if (!slug)
+    return { errors: ["Enter a web address using letters or numbers"] };
+  const { data, error } = await supabase
+    .from("listings")
+    .insert({ ...input.data, slug, organization_id: owner.data })
+    .select("id")
+    .single();
+  if (error) return failed(error);
+  revalidatePath("/admin", "layout");
+  redirect(`/admin/listings/${data.id}`);
+}
+
+export async function updateListing(
+  listingId: string,
+  _: ActionState,
+  form: FormData,
+): Promise<ActionState> {
+  const { supabase } = await requireAdmin();
+  const id = idSchema.safeParse(listingId);
+  const input = listingSchema.safeParse(Object.fromEntries(form));
+  if (!id.success) return invalid(id.error);
+  if (!input.success) return invalid(input.error);
+  if (!input.data.slug) return { errors: ["Web address is required"] };
+
+  const { data, error } = await supabase
+    .from("listings")
+    .update(input.data)
+    .eq("id", id.data)
+    .select("id")
+    .maybeSingle();
+  if (error) return failed(error);
+  return data ? done("Listing saved.") : notSaved;
+}
+
+// seenAt is the version on the admin's page. The database refuses the action if the
+// supplier changed the listing since then.
+export async function setListingStatus(
+  listingId: string,
+  seenAt: string,
+  _: ActionState,
+  form: FormData,
+): Promise<ActionState> {
+  const { supabase } = await requireAdmin();
+  const input = z
+    .object({
+      id: idSchema,
+      seenAt: z.iso.datetime({ offset: true, local: true }),
+      choice: z.enum(listingActions, { error: "Choose an action" }),
+      reason: reasonSchema,
+    })
+    .safeParse({ ...Object.fromEntries(form), id: listingId, seenAt });
+  if (!input.success) return invalid(input.error);
+
+  const { error } = await supabase.rpc("admin_review_listing", {
+    listing_id: input.data.id,
+    seen_at: input.data.seenAt,
+    action: input.data.choice,
+    reason: input.data.reason,
+  });
+  return error ? failed(error) : done("Listing status changed.");
+}
+
+export async function setListingOwner(
+  listingId: string,
+  _: ActionState,
+  form: FormData,
+): Promise<ActionState> {
+  const { supabase } = await requireAdmin();
+  const input = z
+    .object({
+      id: idSchema,
+      choice: z.uuid("Choose the new supplier"),
+      reason: reasonSchema,
+    })
+    .safeParse({ ...Object.fromEntries(form), id: listingId });
+  if (!input.success) return invalid(input.error);
+
+  const { error } = await supabase.rpc("admin_set_listing_owner", {
+    listing_id: input.data.id,
+    organization_id: input.data.choice,
+    reason: input.data.reason,
+  });
+  return error ? failed(error) : done("Listing moved to the new supplier.");
+}
+
+export async function addListingImage(
+  listingId: string,
+  _: ActionState,
+  form: FormData,
+): Promise<ActionState> {
+  const { supabase } = await requireAdmin();
+  return finish(await addImage(supabase, listingId, form));
+}
+
+export async function updateListingImage(
+  imageId: string,
+  _: ActionState,
+  form: FormData,
+): Promise<ActionState> {
+  const { supabase } = await requireAdmin();
+  return finish(await updateImage(supabase, imageId, form));
+}
+
+export async function removeListingImage(
+  imageId: string,
+): Promise<ActionState> {
+  const { supabase } = await requireAdmin();
+  return finish(await removeImage(supabase, imageId));
+}
+
+// Suppliers --------------------------------------------------------------------
+
+export async function createOrganization(
+  _: ActionState,
+  form: FormData,
+): Promise<ActionState> {
+  const { supabase } = await requireAdmin();
+  const input = newOrganizationSchema.safeParse(Object.fromEntries(form));
+  if (!input.success) return invalid(input.error);
+  const slug = input.data.slug || slugify(input.data.name);
+  if (!slug)
+    return { errors: ["Enter a web address using letters or numbers"] };
+
+  const { data, error } = await supabase
+    .from("organizations")
+    .insert({ ...input.data, slug })
+    .select("id")
+    .single();
+  if (error) return failed(error);
+  revalidatePath("/admin", "layout");
+  redirect(`/admin/suppliers/${data.id}`);
+}
+
+export async function updateOrganization(
+  organizationId: string,
+  _: ActionState,
+  form: FormData,
+): Promise<ActionState> {
+  const { supabase } = await requireAdmin();
+  const id = idSchema.safeParse(organizationId);
+  const input = organizationSchema.safeParse(Object.fromEntries(form));
+  if (!id.success) return invalid(id.error);
+  if (!input.success) return invalid(input.error);
+
+  const { data, error } = await supabase
+    .from("organizations")
+    .update(input.data)
+    .eq("id", id.data)
+    .select("id")
+    .maybeSingle();
+  if (error) return failed(error);
+  return data ? done("Supplier saved.") : notSaved;
+}
+
+export async function setOrganizationStatus(
+  organizationId: string,
+  _: ActionState,
+  form: FormData,
+): Promise<ActionState> {
+  const { supabase } = await requireAdmin();
+  const input = z
+    .object({
+      id: idSchema,
+      choice: z.enum(organizationActions, { error: "Choose an action" }),
+      reason: reasonSchema,
+    })
+    .safeParse({ ...Object.fromEntries(form), id: organizationId });
+  if (!input.success) return invalid(input.error);
+
+  const { error } = await supabase.rpc("admin_set_organization_status", {
+    organization_id: input.data.id,
+    action: input.data.choice,
+    reason: input.data.reason,
+  });
+  return error ? failed(error) : done("Supplier status changed.");
+}
+
+export async function setMember(
+  organizationId: string,
+  _: ActionState,
+  form: FormData,
+): Promise<ActionState> {
+  const { supabase } = await requireAdmin();
+  const input = memberSchema
+    .extend({ id: idSchema })
+    .safeParse({ ...Object.fromEntries(form), id: organizationId });
+  if (!input.success) return invalid(input.error);
+
+  const { error } = await supabase.rpc("admin_set_member", {
+    organization_id: input.data.id,
+    email: input.data.email,
+    member_role: input.data.role,
+    reason: input.data.reason,
+  });
+  return error ? failed(error) : done("Membership saved.");
+}
+
+export async function removeMember(
+  organizationId: string,
+  _: ActionState,
+  form: FormData,
+): Promise<ActionState> {
+  const { supabase } = await requireAdmin();
+  const input = z
+    .object({
+      id: idSchema,
+      choice: z.uuid("Choose a member"),
+      reason: reasonSchema,
+    })
+    .safeParse({ ...Object.fromEntries(form), id: organizationId });
+  if (!input.success) return invalid(input.error);
+
+  const { error } = await supabase.rpc("admin_remove_member", {
+    organization_id: input.data.id,
+    user_id: input.data.choice,
+    reason: input.data.reason,
+  });
+  return error ? failed(error) : done("Member removed.");
+}
+
+// Categories -------------------------------------------------------------------
+
+export async function saveCategory(
+  categoryId: string | null,
+  _: ActionState,
+  form: FormData,
+): Promise<ActionState> {
+  const { supabase } = await requireAdmin();
+  const id = idSchema.nullable().safeParse(categoryId);
+  const input = categorySchema.safeParse(Object.fromEntries(form));
+  if (!id.success) return invalid(id.error);
+  if (!input.success) return invalid(input.error);
+  const slug = input.data.slug || slugify(input.data.name);
+  if (!slug)
+    return { errors: ["Enter a web address using letters or numbers"] };
+
+  if (input.data.parent_id) {
+    const { data: parent } = await supabase
+      .from("categories")
+      .select("parent_id")
+      .eq("id", input.data.parent_id)
+      .maybeSingle();
+    if (!parent || parent.parent_id || input.data.parent_id === id.data)
+      return { errors: ["The parent must be another main category"] };
+    if (id.data) {
+      const { count } = await supabase
+        .from("categories")
+        .select("id", { count: "exact", head: true })
+        .eq("parent_id", id.data);
+      if (count)
+        return {
+          errors: [
+            "This category has subcategories, so it must stay a main category",
+          ],
+        };
+    }
+  }
+
+  const values = { ...input.data, slug };
+  const query = id.data
+    ? supabase.from("categories").update(values).eq("id", id.data)
+    : supabase.from("categories").insert(values);
+  const { data, error } = await query.select("id").maybeSingle();
+  if (error) return failed(error);
+  if (!data) return notSaved;
+  return done(id.data ? "Category saved." : "Category added.");
+}
+
+// Quote requests ---------------------------------------------------------------
+
+export async function setRfqStatus(
+  rfqId: string,
+  _: ActionState,
+  form: FormData,
+): Promise<ActionState> {
+  const { supabase } = await requireAdmin();
+  const input = z
+    .object({
+      id: idSchema,
+      choice: z.enum(rfqStatuses, { error: "Choose a status" }),
+      reason: reasonSchema,
+    })
+    .safeParse({ ...Object.fromEntries(form), id: rfqId });
+  if (!input.success) return invalid(input.error);
+
+  const { error } = await supabase.rpc("admin_set_rfq_status", {
+    rfq_id: input.data.id,
+    status: input.data.choice,
+    reason: input.data.reason,
+  });
+  return error ? failed(error) : done("Quote request status changed.");
+}

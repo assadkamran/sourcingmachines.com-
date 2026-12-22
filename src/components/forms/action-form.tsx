@@ -1,0 +1,127 @@
+"use client";
+
+import {
+  startTransition,
+  useActionState,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+import { unstable_rethrow } from "next/navigation";
+import { buttonStyles } from "@/components/ui/button-styles";
+import type { ActionState, FormAction } from "@/lib/actions/result";
+
+const MAX_FILE_BYTES = 10 * 1024 * 1024;
+
+// Without this, a lost connection or a server error replaces the whole page and
+// everything typed in the form is gone.
+const noAnswer: ActionState = {
+  errors: [
+    "The server did not answer. Your entries are still here. Check whether they were saved before you try again.",
+  ],
+};
+
+type ActionFormProps = {
+  action: FormAction;
+  submitLabel: string;
+  children?: React.ReactNode;
+  variant?: "machine" | "outline";
+  resetOnSuccess?: boolean;
+  confirmMessage?: string;
+  pendingLabel?: string;
+  // A second button. It sends intent=submit along with the same fields.
+  submitAlsoLabel?: string;
+};
+
+export function ActionForm({
+  action,
+  submitLabel,
+  children,
+  variant = "machine",
+  resetOnSuccess = false,
+  confirmMessage,
+  pendingLabel = "Saving",
+  submitAlsoLabel,
+}: ActionFormProps) {
+  const [state, formAction, isPending] = useActionState<ActionState, FormData>(
+    async (previous, form) => {
+      try {
+        return await action(previous, form);
+      } catch (error) {
+        // Redirects and "not found" also arrive here.
+        unstable_rethrow(error);
+        console.error(error);
+        return noAnswer;
+      }
+    },
+    {},
+  );
+  const [fileError, setFileError] = useState<string>();
+  const errors = fileError ? [fileError] : state.errors;
+  const formRef = useRef<HTMLFormElement>(null);
+
+  useEffect(() => {
+    if (state.success && resetOnSuccess) formRef.current?.reset();
+  }, [state, resetOnSuccess]);
+
+  return (
+    <form
+      ref={formRef}
+      // Submitting here, not through the action prop, keeps what was typed when
+      // the server returns an error.
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (isPending) return;
+        if (confirmMessage && !window.confirm(confirmMessage)) return;
+        const form = new FormData(
+          event.currentTarget,
+          (event.nativeEvent as SubmitEvent).submitter,
+        );
+        // The server checks too, but it cuts off a request that is far too big.
+        const isTooBig = [...form.values()].some(
+          (value) => value instanceof File && value.size > MAX_FILE_BYTES,
+        );
+        setFileError(isTooBig ? "The file is larger than 10 MB" : undefined);
+        if (!isTooBig) startTransition(() => formAction(form));
+      }}
+      className="grid gap-4"
+    >
+      {children}
+      {errors && !isPending && (
+        <div
+          role="alert"
+          className="rounded-sm border-l-4 border-red-700 bg-red-50 px-4 py-3 text-red-900"
+        >
+          <ul className="grid gap-1">
+            {errors.map((error) => (
+              <li key={error}>{error}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+      <p role="status" className="font-medium text-machine empty:hidden">
+        {isPending ? pendingLabel : state.success}
+      </p>
+      <div className="flex flex-wrap gap-3">
+        <button
+          type="submit"
+          aria-disabled={isPending}
+          className={buttonStyles(variant, "aria-disabled:opacity-60")}
+        >
+          {submitLabel}
+        </button>
+        {submitAlsoLabel && (
+          <button
+            type="submit"
+            name="intent"
+            value="submit"
+            aria-disabled={isPending}
+            className={buttonStyles("machine", "aria-disabled:opacity-60")}
+          >
+            {submitAlsoLabel}
+          </button>
+        )}
+      </div>
+    </form>
+  );
+}

@@ -1,0 +1,51 @@
+{
+  "name": "sourcingmachines",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -H 127.0.0.1 -p 3400",
+    "build": "next build",
+    "start": "next start -H 127.0.0.1 -p 3400",
+    "lint": "eslint",
+    "typecheck": "next typegen && tsc --noEmit",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test:e2e": "playwright test",
+    "mail:local": "node scripts/send-local-mail.mjs",
+    "admin:grant": "bash scripts/grant-admin.sh",
+    "admin:reset-code": "bash scripts/reset-admin-code.sh",
+    "db:backup": "bash scripts/backup-local.sh",
+    "db:backup:check": "bash scripts/check-backup.sh",
+    "db:restore": "bash scripts/restore-local.sh",
+    "db:reset": "supabase db reset",
+    "db:test": "supabase test db",
+    "db:types": "supabase gen types typescript --local --schema public > src/types/database.ts && prettier --write src/types/database.ts"
+  },
+  "dependencies": {
+    "@supabase/ssr": "0.12.7",
+    "@supabase/supabase-js": "2.121.0",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "sharp": "0.35.6",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.1",
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^24",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.3",
+    "prettier": "3.10.3",
+    "supabase": "3.7.0",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5"
+  },
+  "packageManager": "pnpm@12.30.1",
+  "engines": {
+    "node": ">=24"
+  }
+}

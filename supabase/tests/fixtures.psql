@@ -1,0 +1,65 @@
+-- Shared by the test files, inside a transaction that is rolled back.
+-- Two buyers, two approved suppliers (A and B), one pending supplier (C), one admin.
+create extension if not exists pgtap with schema extensions;
+
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('00000000-0000-4000-8000-0000000000a1', 'supplier-a@example.test', '{"intent":"supplier"}'),
+  ('00000000-0000-4000-8000-0000000000b1', 'supplier-b@example.test', '{"intent":"supplier"}'),
+  ('00000000-0000-4000-8000-0000000000c1', 'supplier-c@example.test', '{"intent":"admin"}'),
+  ('00000000-0000-4000-8000-0000000000d1', 'buyer-1@example.test', '{}'),
+  ('00000000-0000-4000-8000-0000000000d2', 'buyer-2@example.test', '{}'),
+  ('00000000-0000-4000-8000-0000000000e1', 'admin@example.test', '{}');
+-- Sending a quote request needs a name and country.
+update public.profiles set full_name = 'Test person', country_code = 'DE' where id::text like '00000000-0000-4000-8000-%';
+insert into private.admins (user_id) values ('00000000-0000-4000-8000-0000000000e1');
+
+insert into public.organizations (id, slug, name, status) values
+  ('10000000-0000-4000-8000-00000000000a', 'test-a', 'Test A', 'approved'),
+  ('10000000-0000-4000-8000-00000000000b', 'test-b', 'Test B', 'approved'),
+  ('10000000-0000-4000-8000-00000000000c', 'test-c', 'Test C', 'pending');
+insert into public.organization_members (organization_id, user_id, role) values
+  ('10000000-0000-4000-8000-00000000000a', '00000000-0000-4000-8000-0000000000a1', 'owner'),
+  ('10000000-0000-4000-8000-00000000000b', '00000000-0000-4000-8000-0000000000b1', 'owner'),
+  ('10000000-0000-4000-8000-00000000000c', '00000000-0000-4000-8000-0000000000c1', 'owner');
+
+insert into public.categories (id, slug, name) values
+  ('20000000-0000-4000-8000-000000000001', 'test-category', 'Test category');
+insert into public.listings (id, organization_id, category_id, slug, title, condition, description, country_code, status) values
+  ('30000000-0000-4000-8000-0000000000a1', '10000000-0000-4000-8000-00000000000a', '20000000-0000-4000-8000-000000000001', 'test-a-approved', 'A approved', 'new', 'x', 'CN', 'approved'),
+  ('30000000-0000-4000-8000-0000000000a2', '10000000-0000-4000-8000-00000000000a', '20000000-0000-4000-8000-000000000001', 'test-a-draft', 'A draft', 'new', 'x', 'CN', 'draft'),
+  ('30000000-0000-4000-8000-0000000000b1', '10000000-0000-4000-8000-00000000000b', '20000000-0000-4000-8000-000000000001', 'test-b-approved', 'B approved', 'used', 'x', 'CN', 'approved'),
+  ('30000000-0000-4000-8000-0000000000b2', '10000000-0000-4000-8000-00000000000b', '20000000-0000-4000-8000-000000000001', 'test-b-submitted', 'B submitted', 'used', 'x', 'CN', 'submitted');
+insert into public.listing_images (listing_id, path, alt_text) values
+  ('30000000-0000-4000-8000-0000000000a1', 'test/a1.webp', 'x'),
+  ('30000000-0000-4000-8000-0000000000a2', 'test/a2.webp', 'x'),
+  ('30000000-0000-4000-8000-0000000000b2', 'test/b2.webp', 'x');
+
+-- Buyer 1 asks supplier A; buyer 2 asks supplier B.
+insert into public.rfqs (id, listing_id, buyer_id, quantity, destination_country, target_timeline, message) values
+  ('40000000-0000-4000-8000-000000000001', '30000000-0000-4000-8000-0000000000a1', '00000000-0000-4000-8000-0000000000d1', 1, 'DE', 'Q2', 'one'),
+  ('40000000-0000-4000-8000-000000000002', '30000000-0000-4000-8000-0000000000b1', '00000000-0000-4000-8000-0000000000d2', 2, 'FR', 'Q3', 'two');
+
+-- Act as a signed-in user, as the API does. The admin (e1) signs in with an
+-- authenticator code (aal2) unless a test asks for the password alone (aal1).
+create function pg_temp.sign_in(who text, aal text default null) returns void language plpgsql as $$
+begin
+  perform set_config('request.jwt.claims',
+    json_build_object('sub', '00000000-0000-4000-8000-0000000000' || who, 'role', 'authenticated',
+      'aal', coalesce(aal, case who when 'e1' then 'aal2' else 'aal1' end))::text, true);
+  perform set_config('role', 'authenticated', true);
+end $$;
+create function pg_temp.sign_out() returns void language plpgsql as $$
+begin
+  perform set_config('request.jwt.claims', '{"role":"anon"}', true);
+  perform set_config('role', 'anon', true);
+end $$;
+-- Rows an update or delete touched: policies hide rows instead of raising errors.
+create function pg_temp.affected(statement text) returns bigint language plpgsql as $$
+declare n bigint;
+begin
+  execute statement;
+  get diagnostics n = row_count;
+  return n;
+end $$;
+-- New functions start closed, so open these for the roles under test.
+grant execute on function pg_temp.sign_in(text, text), pg_temp.sign_out(), pg_temp.affected(text) to anon, authenticated;

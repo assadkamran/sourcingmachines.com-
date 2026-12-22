@@ -1,0 +1,62 @@
+import Link from "next/link";
+import { Invitations } from "@/components/account/invitations";
+import { ProfileForm } from "@/components/account/profile-form";
+import { RfqTable } from "@/components/rfqs/rfq-table";
+import { buttonStyles } from "@/components/ui/button-styles";
+import { linkStyles, PageHeading, Panel } from "@/components/ui/panels";
+import { listSentRfqs } from "@/features/rfqs/service";
+import { requireUser } from "@/lib/auth/session";
+
+export const metadata = { title: "Buying" };
+
+export default async function BuyerDashboardPage() {
+  const { supabase, user } = await requireUser("/buyer/dashboard");
+  const [{ data: profile, error }, { rfqs, total }] = await Promise.all([
+    supabase
+      .from("profiles")
+      .select("full_name, company_name, country_code")
+      .eq("id", user.id)
+      .single(),
+    listSentRfqs(supabase, { limit: 5 }),
+  ]);
+  if (error) throw error;
+
+  return (
+    <>
+      <PageHeading title="Buying">
+        <Link href="/machines" className={buttonStyles("machine")}>
+          Browse machinery
+        </Link>
+      </PageHeading>
+      <div className="grid gap-6">
+        <Invitations />
+        {(!profile.full_name || !profile.country_code) && (
+          <Panel
+            title="Complete your profile"
+            intro="You will need this before you can ask for quotes."
+          >
+            <div className="max-w-xl">
+              <ProfileForm profile={profile} />
+            </div>
+          </Panel>
+        )}
+        <section className="min-w-0">
+          <h2 className="mb-4 text-xl font-bold">Quote requests you sent</h2>
+          <RfqTable
+            side="buyer"
+            label="Quote requests you sent"
+            rfqs={rfqs}
+            emptyText="You have not sent any. Open a machine and choose Request a quote."
+          />
+          {total > rfqs.length && (
+            <p className="mt-4">
+              <Link href="/buyer/rfqs" className={linkStyles}>
+                See all {total} requests
+              </Link>
+            </p>
+          )}
+        </section>
+      </div>
+    </>
+  );
+}
