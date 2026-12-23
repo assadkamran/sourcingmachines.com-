@@ -21,7 +21,7 @@
 | 12 | Complete (2026-12-23), admin workspace, built before 9 to 11, then redesigned |
 | 13 | Complete (2026-12-23), analytics |
 | 14 | On hold (2026-12-23). Google requires that a product can be bought online |
-| Checkout | Stage 1 of 5 complete (2026-12-23), local only, pretend payments. See `docs/CHECKOUT_PLAN.md` |
+| Checkout | Stage 1 of 5 complete (2026-12-23), works only on the local copy with pretend payments. The code is on the public site, switched off. See `docs/CHECKOUT_PLAN.md` |
 
 Phases 7 to 13 and the product editor were published to the public demo site on 2026-12-23. Sign-up stays closed there until an email service is connected. Next: stage 2 of the checkout, or Phase 15. The owner's newer brief is `docs/BLUEPRINT.md`; `docs/GAP_ANALYSIS.md` compares it with the project and holds the order of phases 9 to 15. Before launch: the owner's decisions in `docs/SECURITY.md`, then staging, which is not started; see `docs/STAGING.md`. Technical choices are recorded in `docs/DECISIONS.md`.
 

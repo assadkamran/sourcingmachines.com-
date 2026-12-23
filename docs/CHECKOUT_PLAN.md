@@ -1,6 +1,6 @@
 # Checkout plan
 
-Status: approved by the owner on 2026-12-23 with SourcingMachines as the seller. Stage 1 is built and runs on the local copy only. Each later stage needs its own go-ahead.
+Status: approved by the owner on 2026-12-23 with SourcingMachines as the seller. Stage 1 is built and works on the local copy only: its code is on the public site, switched off. Each later stage needs its own go-ahead.
 
 Turn it on with `pnpm payments:pretend on`, restart the app, then open a listing in admin and use its **Selling** tab.
 

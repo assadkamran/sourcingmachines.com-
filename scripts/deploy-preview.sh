@@ -12,6 +12,8 @@ release="$base/releases/$(date -u +%Y%m%d%H%M%S)"
 set -a
 . /opt/sourcingmachines-preview-db/site.env
 set +a
+# Pretend payments are for the development copy only. Empty wins over .env.local.
+export PAYMENTS_PRETEND_SECRET=
 case "${NEXT_PUBLIC_SUPABASE_URL:-}" in
   http://127.0.0.1:55321) ;;
   "" | *127.0.0.1* | *localhost*)
