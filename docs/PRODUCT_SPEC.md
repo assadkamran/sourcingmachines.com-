@@ -37,6 +37,10 @@ Help international buyers find machinery offered by China-based suppliers and in
 | Read an RFQ and its conversation | No | Own | Sent to own company | Sent to own company | All, read only |
 | Reply to an RFQ | No | Own | Sent to own company | Sent to own company | No |
 | Change RFQ status | No | Own | No (first reply marks it replied) | No (same) | Yes, with reason |
+| Set a fixed price, stock and shipping | No | No | No | No | Yes, with reason |
+| Buy a product that is for sale | No | Yes | Yes, except from a company they belong to | Same | Not blocked, own account only |
+| Read an order | No | Own | Own as a buyer, never as the supplier | Same | All |
+| Prepare, ship, refund or cancel an order | No | Cancel before payment | Same | Same | Yes, with reason |
 | Read published articles | Yes | Yes | Yes | Yes | Yes |
 | Write articles and search text | No | No | No | No | Yes |
 | Read and mark notifications | No | Own | Own | Own | Own |
@@ -116,5 +120,5 @@ Required: title, category, supplier organization, condition (new/used/refurbishe
 - Record moderation and important status changes. Do not display private RFQs in public search.
 
 ## Out of scope for first release
-File attachments in conversations (a later feature: they need malware scanning, private storage rules per conversation and a retention rule). Payments, escrow, logistics booking, customs brokerage, supplier subscriptions, public ratings, automated translation, AI matching, and native apps. Revisit after buyer/supplier interviews and MVP usage.
+File attachments in conversations (a later feature: they need malware scanning, private storage rules per conversation and a retention rule). Escrow, payments to suppliers, logistics booking, customs brokerage, supplier subscriptions, public ratings, automated translation, AI matching, and native apps. Revisit after buyer/supplier interviews and MVP usage.
 

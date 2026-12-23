@@ -1,7 +1,7 @@
 # Claude Code project instructions
 
 ## Product
-Build SourcingMachines.com: a responsive, China-focused B2B marketplace that connects machinery buyers with suppliers. The MVP discovers products and creates RFQs; it does not take payments.
+Build SourcingMachines.com: a responsive, China-focused B2B marketplace that connects machinery buyers with suppliers. It discovers products and creates RFQs. Since 2026-12-23 the owner also wants a checkout for chosen fixed-price products, with SourcingMachines as the seller: follow `docs/CHECKOUT_PLAN.md` and its stages.
 
 ## How to work
 - Read `README.md`, `docs/PRODUCT_SPEC.md`, and `docs/BUILD_PLAN.md` before editing.
@@ -25,7 +25,8 @@ Build SourcingMachines.com: a responsive, China-focused B2B marketplace that con
 - Store image files in Supabase Storage; validate type and size. Keep listing image metadata in PostgreSQL.
 - Use migrations for schema and RLS changes. Seed only clearly fictional demo data.
 - Support loading, empty, error, and success states. Make forms keyboard accessible and responsive.
-- Do not add checkout, escrow, supplier ranking claims, fake certifications, or fabricated trust badges.
+- Take no real payment, and connect no payment service, before the owner approves that stage of `docs/CHECKOUT_PLAN.md`. Only a signed message of the payment service makes an order paid or refunded. Admin changes to selling details and orders need a reason in the audit log.
+- Do not add escrow, supplier ranking claims, fake certifications, or fabricated trust badges.
 - Use semantic HTML and clear labels. Prefer server components; use client components only for interaction that needs them.
 
 ## Definition of done for a phase

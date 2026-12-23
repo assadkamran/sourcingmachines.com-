@@ -27,6 +27,8 @@ import {
   updateListing,
   updateListingImage,
 } from "@/features/admin/actions";
+import { SellingForm } from "@/components/admin/selling-form";
+import { isSelling } from "@/lib/payments/provider";
 import { requireAdmin } from "@/lib/auth/admin";
 import { idSchema } from "@/lib/validation/admin";
 import type { Database } from "@/types/database";
@@ -147,6 +149,7 @@ export default async function AdminListingPage({
               label: "Photos",
               count: listing.listing_images.length,
             },
+            ...(isSelling() ? [{ value: "selling", label: "Selling" }] : []),
             { value: "owner", label: "Owner" },
           ]}
         >
@@ -176,6 +179,16 @@ export default async function AdminListingPage({
               />
             </Panel>
           </TabPanel>
+          {isSelling() && (
+            <TabPanel value="selling">
+              <Panel
+                title="Selling"
+                intro="Sell this product at a fixed price, with SourcingMachines as the seller. Agree the price, stock and shipping with the supplier first. Buyers can still ask for a quote."
+              >
+                <SellingForm supabase={supabase} listingId={listing.id} />
+              </Panel>
+            </TabPanel>
+          )}
           <TabPanel value="owner">
             <Panel title="Ownership">
               <dl className="mb-5 grid gap-2 break-words">

@@ -6,6 +6,7 @@ import { AdminNav } from "@/components/admin/admin-nav";
 import { linkStyles } from "@/components/ui/panels";
 import { Wordmark } from "@/components/ui/wordmark";
 import { signOut } from "@/features/accounts/actions";
+import { isSelling } from "@/lib/payments/provider";
 import { getSession } from "@/lib/auth/session";
 
 // Shows only the person's own address. Each page calls requireAdmin() before it
@@ -32,7 +33,7 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
             <Wordmark />
           </Link>
           <Suspense>
-            <AdminNav />
+            <Navigation of={AdminNav} />
           </Suspense>
         </div>
       </aside>
@@ -40,7 +41,7 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
         <header className="border-b border-line bg-white">
           <div className="flex min-h-14 items-center gap-x-5 px-5 sm:px-8">
             <Suspense>
-              <AdminMenu />
+              <Navigation of={AdminMenu} />
             </Suspense>
             <Link href="/" className={`${linkStyles} max-sm:hidden`}>
               View site
@@ -70,6 +71,16 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
       </div>
     </div>
   );
+}
+
+// The setting is read when someone asks for the page, not when the site is built.
+async function Navigation({
+  of: Menu,
+}: {
+  of: React.ComponentType<{ isSelling: boolean }>;
+}) {
+  await connection();
+  return <Menu isSelling={isSelling()} />;
 }
 
 async function Identity() {

@@ -23,6 +23,7 @@ const kinds: Record<string, string> = {
   category: "Category",
   article: "Article",
   rfq: "Quote request",
+  order: "Order",
   admin: "Admin account",
   setting: "Application settings",
 };
@@ -39,7 +40,7 @@ export async function getItems(
         .map(({ entity_id }) => entity_id),
     ),
   ];
-  const [listings, suppliers, categories, rfqs, articles, admins] =
+  const [listings, suppliers, categories, rfqs, articles, orders, admins] =
     await Promise.all([
       supabase
         .from("listings")
@@ -55,6 +56,10 @@ export async function getItems(
         .from("articles")
         .select("id, name:title")
         .in("id", ids("article")),
+      supabase
+        .from("orders")
+        .select("id, name:reference")
+        .in("id", ids("order")),
       getEmails(supabase, ids("admin")),
     ]);
   const items = new Map<string, { name: string; href?: string }>();
@@ -66,6 +71,7 @@ export async function getItems(
     categories,
     rfqs,
     articles,
+    orders,
   })) {
     if (error) throw error;
     for (const { id, name } of data)
@@ -76,10 +82,11 @@ export async function getItems(
 }
 
 export function actorName(
-  event: Pick<AuditEvent, "actor_id" | "actor_is_admin">,
+  event: Pick<AuditEvent, "actor_id" | "actor_is_admin" | "entity_type">,
   emails: Map<string, string>,
 ): string {
-  if (!event.actor_id) return "System setup";
+  if (!event.actor_id)
+    return event.entity_type === "order" ? "Automatic" : "System setup";
   const name = emails.get(event.actor_id) ?? "Deleted account";
   return event.actor_is_admin ? `${name} (admin)` : name;
 }

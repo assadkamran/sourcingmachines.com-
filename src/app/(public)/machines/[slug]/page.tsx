@@ -7,6 +7,7 @@ import {
   FeatureList,
   SpecificationTables,
 } from "@/components/listings/product-details";
+import { BuyBox } from "@/components/orders/buy-box";
 import { Breadcrumbs } from "@/components/navigation/breadcrumbs";
 import { JsonLd } from "@/components/seo/json-ld";
 import { buttonStyles } from "@/components/ui/button-styles";
@@ -71,14 +72,18 @@ export default async function ListingPage({
     { label: "Origin", value: listing.origin },
     { label: "Quantity available", value: listing.quantity },
     { label: "Lead time", value: listing.leadTime },
-    { label: "Price", value: formatPrice(listing.price) },
+    // A fixed price has its own box below.
+    {
+      label: "Price",
+      value: listing.offer ? null : formatPrice(listing.price),
+    },
   ].filter(({ value }) => value !== null);
 
   return (
     <>
       {!listing.isDemo && (
-        // No offer, price or availability: the price is only a guide, and the
-        // supplier confirms everything in a quote.
+        // No offer, price or availability: a guide price is confirmed in a quote, and a
+        // fixed price can only be paid with pretend money. Add it with real payments.
         <JsonLd
           data={{
             "@type": "Product",
@@ -154,7 +159,7 @@ export default async function ListingPage({
               </div>
             ))}
           </dl>
-          {listing.price.visibility === "indicative" && (
+          {!listing.offer && listing.price.visibility === "indicative" && (
             <p className="mt-2 text-sm text-ink-soft">
               Indicative price. The supplier confirms the amount in a quote.
             </p>
@@ -194,10 +199,14 @@ export default async function ListingPage({
             </p>
           )}
 
+          {listing.offer && (
+            <BuyBox slug={listing.slug} offer={listing.offer} />
+          )}
+
           <div className="mt-8 flex flex-wrap gap-3">
             <Link
               href={`/machines/${listing.slug}/request-quote`}
-              className={buttonStyles("machine")}
+              className={buttonStyles(listing.offer ? "outline" : "machine")}
             >
               Request a quote
             </Link>

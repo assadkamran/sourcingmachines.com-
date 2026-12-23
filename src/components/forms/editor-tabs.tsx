@@ -64,7 +64,7 @@ export function EditorTabs({
       <div
         role="tablist"
         aria-label={label}
-        className="flex gap-x-6 overflow-x-auto border-b border-line"
+        className="flex gap-x-6 overflow-x-auto border-b border-line lg:flex-wrap"
         onKeyDown={(event) => {
           const index = tabs.findIndex(({ value }) => value === current);
           const target = {

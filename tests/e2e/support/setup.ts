@@ -49,6 +49,7 @@ export default async function cleanUp() {
     create temp table things on commit drop as
       select id from public.listings where slug like 'e2e-probe-%'
       union all select id from public.organizations where slug like 'e2e-probe-%'
+      union all select id from public.orders where buyer_id in (select id from people)
       union all select id from public.rfqs where buyer_id in (select id from people)
       union all select id from public.articles where slug like 'e2e-probe-%'
       union all select id from people;
@@ -57,6 +58,8 @@ export default async function cleanUp() {
       select session_id from private.analytics_events
       where listing_id in (select id from things) or organization_id in (select id from things)
         or article_id in (select id from things));
+    delete from private.payment_events where order_id in (select id from things);
+    delete from public.orders where buyer_id in (select id from people);
     delete from public.rfqs where buyer_id in (select id from people);
     delete from public.articles where slug like 'e2e-probe-%';
     delete from public.listings where slug like 'e2e-probe-%';

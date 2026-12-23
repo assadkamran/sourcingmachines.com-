@@ -172,6 +172,7 @@ export const config = {
     "/account/:path*",
     "/auth/:path*",
     "/buyer/:path*",
+    "/checkout/:path*",
     "/supplier/:path*",
     "/machines",
     "/machines/:slug/:rest*",

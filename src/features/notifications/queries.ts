@@ -31,6 +31,15 @@ const companyDecisions: Record<string, string> = {
   suspended: "Your company was suspended",
 };
 
+const orderNews: Record<string, string> = {
+  paid: "We received your payment",
+  preparing: "Your order is being prepared",
+  shipped: "Your order was shipped",
+  delivered: "Your order was delivered",
+  cancelled: "Your order was cancelled",
+  refunded: "Your order was refunded",
+};
+
 export async function listNotifications(
   supabase: SupabaseClient<Database>,
   page: number,
@@ -40,7 +49,7 @@ export async function listNotifications(
     supabase
       .from("notifications")
       .select(
-        "*, organizations(name), listings(slug, title, status), articles(slug, title, status), rfqs(reference, listing_title)",
+        "*, organizations(name), listings(slug, title, status), articles(slug, title, status), rfqs(reference, listing_title), orders(reference, listing_title)",
         { count: "exact" },
       )
       .order("created_at", { ascending: false })
@@ -64,6 +73,7 @@ type Row = Database["public"]["Tables"]["notifications"]["Row"] & {
   listings: { slug: string; title: string; status: string } | null;
   articles: { slug: string; title: string; status: string } | null;
   rfqs: { reference: string; listing_title: string } | null;
+  orders: { reference: string; listing_title: string } | null;
 };
 
 function describe(row: Row): NotificationItem {
@@ -79,7 +89,11 @@ function describe(row: Row): NotificationItem {
     id: row.id,
     record: {
       record:
-        row.rfq_id ?? row.listing_id ?? row.article_id ?? row.organization_id,
+        row.rfq_id ??
+        row.listing_id ??
+        row.article_id ??
+        row.order_id ??
+        row.organization_id,
       side,
     },
     isPublicPage: row.kind.startsWith("followed_"),
@@ -125,6 +139,14 @@ function describe(row: Row): NotificationItem {
         ...base,
         ...request,
         title: `A quote request is now ${statusLabel(outcome ?? "")}`,
+      };
+    case "order_status":
+      return {
+        ...base,
+        title: orderNews[outcome ?? ""] ?? "Your order changed",
+        detail:
+          row.orders && `${row.orders.listing_title}, ${row.orders.reference}`,
+        href: row.orders && `/buyer/orders/${row.order_id}`,
       };
     case "listing_decision":
       return {

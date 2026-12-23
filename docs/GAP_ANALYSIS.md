@@ -63,7 +63,7 @@ Each phase is small and leaves existing records, ids and addresses as they are.
 | 11 | Articles at `/insights`, custom SEO text | Yes. Done |
 | 12 | Done, before 9 to 11: admin workspace with sidebar, needs attention, recent activity, better filters, accounts | Little |
 | 13 | Done: first-party analytics, details kept for 90 days | Yes |
-| 14 | Merchant Center preview | Yes. Only for listings with a real public price |
+| 14 | Merchant Center preview | On hold until products can be bought online with real money |
 | 15 | Reports, quote acceptance, CSV import | Yes |
 
 ## Guided decisions (section 12)

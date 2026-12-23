@@ -12,7 +12,7 @@ China-focused B2B machinery sourcing marketplace. Buyers discover machinery and 
 - Admin moderation and basic audit trail
 - Local-first development with a local Supabase stack
 
-The first release is a lead-generation marketplace. It does not take payment, calculate shipping, or promise supplier verification beyond the checks explicitly recorded by the admin.
+The first release is a lead-generation marketplace. A checkout for chosen fixed-price products is being built in stages and works only with pretend payments on a local copy; see `docs/CHECKOUT_PLAN.md`. The site takes no payment and does not calculate shipping or promise supplier verification beyond the checks explicitly recorded by the admin.
 
 ## Recommended stack
 
@@ -99,6 +99,7 @@ Database commands (local Supabase must be running):
 | `pnpm supabase migration up` | Apply new migrations and keep the data |
 | `pnpm admin:grant EMAIL` | Make an existing account an administrator |
 | `pnpm admin:reset-code EMAIL` | Remove a lost authenticator app from an admin account |
+| `pnpm payments:pretend on` | Turn on buying with pretend payments in the local copy, or `off`. Restart the app after it |
 | `pnpm db:backup` | Save the database and photos to `~/sourcingmachines-backups` |
 | `pnpm db:backup:check FOLDER` | Prove a backup can be restored, in a throwaway database |
 | `pnpm db:restore FOLDER` | Replace the local database with a backup. Asks first and keeps the old one |

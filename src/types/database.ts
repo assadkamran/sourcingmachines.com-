@@ -286,6 +286,60 @@ export type Database = {
           },
         ];
       };
+      listing_offers: {
+        Row: {
+          countries: string[];
+          created_at: string;
+          currency: string;
+          delivery_time: string;
+          is_active: boolean;
+          listing_id: string;
+          price: number;
+          returns_policy: string;
+          shipping_cost: number;
+          stock: number;
+          tax_note: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          countries: string[];
+          created_at?: string;
+          currency: string;
+          delivery_time: string;
+          is_active?: boolean;
+          listing_id: string;
+          price: number;
+          returns_policy: string;
+          shipping_cost: number;
+          stock: number;
+          tax_note: string;
+          updated_at?: string;
+        };
+        Update: {
+          countries?: string[];
+          created_at?: string;
+          currency?: string;
+          delivery_time?: string;
+          is_active?: boolean;
+          listing_id?: string;
+          price?: number;
+          returns_policy?: string;
+          shipping_cost?: number;
+          stock?: number;
+          tax_note?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "listing_offers_listing_id_fkey";
+            columns: ["listing_id"];
+            isOneToOne: true;
+            referencedRelation: "listings";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       listings: {
         Row: {
           category_id: string;
@@ -457,6 +511,7 @@ export type Database = {
           id: string;
           kind: string;
           listing_id: string | null;
+          order_id: string | null;
           organization_id: string;
           outcome: string | null;
           read_at: string | null;
@@ -471,6 +526,7 @@ export type Database = {
           id?: string;
           kind: string;
           listing_id?: string | null;
+          order_id?: string | null;
           organization_id: string;
           outcome?: string | null;
           read_at?: string | null;
@@ -484,6 +540,7 @@ export type Database = {
           id?: string;
           kind?: string;
           listing_id?: string | null;
+          order_id?: string | null;
           organization_id?: string;
           outcome?: string | null;
           read_at?: string | null;
@@ -507,6 +564,13 @@ export type Database = {
             referencedColumns: ["id"];
           },
           {
+            foreignKeyName: "notifications_order_id_fkey";
+            columns: ["order_id"];
+            isOneToOne: false;
+            referencedRelation: "orders";
+            referencedColumns: ["id"];
+          },
+          {
             foreignKeyName: "notifications_organization_id_fkey";
             columns: ["organization_id"];
             isOneToOne: false;
@@ -525,6 +589,134 @@ export type Database = {
             columns: ["rfq_id"];
             isOneToOne: false;
             referencedRelation: "rfqs";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      orders: {
+        Row: {
+          attention: string | null;
+          buyer_id: string;
+          cancelled_by: string | null;
+          created_at: string;
+          currency: string;
+          delivery_time: string;
+          expires_at: string;
+          id: string;
+          listing_id: string;
+          listing_title: string;
+          organization_id: string;
+          paid_at: string | null;
+          price: number;
+          quantity: number;
+          reference: string;
+          refund_requested_at: string | null;
+          request_key: string;
+          returns_policy: string;
+          ship_address: string;
+          ship_city: string;
+          ship_company: string | null;
+          ship_country: string;
+          ship_name: string;
+          ship_phone: string;
+          ship_postcode: string | null;
+          ship_region: string | null;
+          shipping_cost: number;
+          status: Database["public"]["Enums"]["order_status"];
+          tax_note: string;
+          total: number;
+          tracking: string | null;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          attention?: string | null;
+          buyer_id: string;
+          cancelled_by?: string | null;
+          created_at?: string;
+          currency: string;
+          delivery_time: string;
+          expires_at?: string;
+          id?: string;
+          listing_id: string;
+          listing_title: string;
+          organization_id: string;
+          paid_at?: string | null;
+          price: number;
+          quantity: number;
+          reference?: string;
+          refund_requested_at?: string | null;
+          request_key: string;
+          returns_policy: string;
+          ship_address: string;
+          ship_city: string;
+          ship_company?: string | null;
+          ship_country: string;
+          ship_name: string;
+          ship_phone: string;
+          ship_postcode?: string | null;
+          ship_region?: string | null;
+          shipping_cost: number;
+          status?: Database["public"]["Enums"]["order_status"];
+          tax_note: string;
+          total?: never;
+          tracking?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          attention?: string | null;
+          buyer_id?: string;
+          cancelled_by?: string | null;
+          created_at?: string;
+          currency?: string;
+          delivery_time?: string;
+          expires_at?: string;
+          id?: string;
+          listing_id?: string;
+          listing_title?: string;
+          organization_id?: string;
+          paid_at?: string | null;
+          price?: number;
+          quantity?: number;
+          reference?: string;
+          refund_requested_at?: string | null;
+          request_key?: string;
+          returns_policy?: string;
+          ship_address?: string;
+          ship_city?: string;
+          ship_company?: string | null;
+          ship_country?: string;
+          ship_name?: string;
+          ship_phone?: string;
+          ship_postcode?: string | null;
+          ship_region?: string | null;
+          shipping_cost?: number;
+          status?: Database["public"]["Enums"]["order_status"];
+          tax_note?: string;
+          total?: never;
+          tracking?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "orders_buyer_id_fkey";
+            columns: ["buyer_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "orders_listing_id_fkey";
+            columns: ["listing_id"];
+            isOneToOne: false;
+            referencedRelation: "listings";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "orders_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
             referencedColumns: ["id"];
           },
         ];
@@ -1130,6 +1322,10 @@ export type Database = {
         Args: { organization_id: string; reason: string; user_id: string };
         Returns: undefined;
       };
+      admin_request_refund: {
+        Args: { order_id: string; reason: string };
+        Returns: undefined;
+      };
       admin_require_license: {
         Args: { reason: string; required: boolean };
         Returns: undefined;
@@ -1165,6 +1361,10 @@ export type Database = {
         Args: { article_id: string; category_ids: string[]; input: Json };
         Returns: string;
       };
+      admin_save_offer: {
+        Args: { input: Json; listing: string; reason: string };
+        Returns: undefined;
+      };
       admin_set_article_cover: {
         Args: { alt: string; article_id: string; path: string };
         Returns: undefined;
@@ -1190,6 +1390,15 @@ export type Database = {
         };
         Returns: undefined;
       };
+      admin_set_order_status: {
+        Args: {
+          order_id: string;
+          reason: string;
+          status: Database["public"]["Enums"]["order_status"];
+          tracking?: string;
+        };
+        Returns: undefined;
+      };
       admin_set_organization_status: {
         Args: { action: string; organization_id: string; reason: string };
         Returns: undefined;
@@ -1200,6 +1409,10 @@ export type Database = {
           rfq_id: string;
           status: Database["public"]["Enums"]["rfq_status"];
         };
+        Returns: undefined;
+      };
+      admin_settle_order: {
+        Args: { order_id: string; reason: string };
         Returns: undefined;
       };
       admin_user_emails: {
@@ -1217,6 +1430,7 @@ export type Database = {
         Args: { invitation_id: string };
         Returns: undefined;
       };
+      cancel_order: { Args: { order_id: string }; Returns: undefined };
       change_member: {
         Args: {
           member_role: Database["public"]["Enums"]["member_role"];
@@ -1267,6 +1481,20 @@ export type Database = {
           provinces: string[];
         }[];
       };
+      listing_sales: {
+        Args: { listing_ids: string[] };
+        Returns: {
+          countries: string[];
+          currency: string;
+          delivery_time: string;
+          is_available: boolean;
+          listing_id: string;
+          price: number;
+          returns_policy: string;
+          shipping_cost: number;
+          tax_note: string;
+        }[];
+      };
       mark_notifications_read: {
         Args: {
           record_id?: string;
@@ -1291,6 +1519,10 @@ export type Database = {
           visit: string;
         };
         Returns: undefined;
+      };
+      record_payment: {
+        Args: { payload: string; signature: string };
+        Returns: string;
       };
       record_results: {
         Args: {
@@ -1344,7 +1576,9 @@ export type Database = {
         Args: { input: Json; organization_id: string };
         Returns: string;
       };
+      start_order: { Args: { input: Json; listing: string }; Returns: string };
       submit_company: { Args: { organization_id: string }; Returns: undefined };
+      tidy_orders: { Args: Record<PropertyKey, never>; Returns: undefined };
       withdraw_company: {
         Args: { organization_id: string };
         Returns: undefined;
@@ -1362,6 +1596,14 @@ export type Database = {
         | "suspended"
         | "archived";
       member_role: "owner" | "member";
+      order_status:
+        | "awaiting_payment"
+        | "paid"
+        | "preparing"
+        | "shipped"
+        | "delivered"
+        | "cancelled"
+        | "refunded";
       organization_status:
         | "draft"
         | "pending"
@@ -1512,6 +1754,15 @@ export const Constants = {
         "archived",
       ],
       member_role: ["owner", "member"],
+      order_status: [
+        "awaiting_payment",
+        "paid",
+        "preparing",
+        "shipped",
+        "delivered",
+        "cancelled",
+        "refunded",
+      ],
       organization_status: [
         "draft",
         "pending",

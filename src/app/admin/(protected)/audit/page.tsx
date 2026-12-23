@@ -34,6 +34,7 @@ const kinds = [
   { value: "organization", label: "Suppliers" },
   { value: "category", label: "Categories" },
   { value: "article", label: "Articles" },
+  { value: "order", label: "Orders" },
   { value: "rfq", label: "Quote requests" },
   { value: "admin", label: "Admin accounts" },
 ];

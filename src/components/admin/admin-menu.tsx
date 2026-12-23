@@ -5,7 +5,7 @@ import { AdminNav } from "@/components/admin/admin-nav";
 import { buttonStyles } from "@/components/ui/button-styles";
 
 // The sidebar on small screens.
-export function AdminMenu() {
+export function AdminMenu({ isSelling }: { isSelling: boolean }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const close = () => dialogRef.current?.close();
   return (
@@ -42,7 +42,7 @@ export function AdminMenu() {
               Close
             </button>
           </div>
-          <AdminNav />
+          <AdminNav isSelling={isSelling} />
         </div>
       </dialog>
     </div>

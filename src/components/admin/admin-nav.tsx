@@ -45,6 +45,11 @@ const groups: {
         icon: "M3 4h14v10H9l-4 3v-3H3zM6 8h8M6 11h5",
       },
       {
+        href: "/admin/orders",
+        label: "Orders",
+        icon: "M2 3h3l2 10h9l2-7H6M8 17h.01M15 17h.01",
+      },
+      {
         href: "/admin/articles",
         label: "Articles",
         icon: "M4 3h12v14H4zM7 7h6M7 10h6M7 13h4",
@@ -68,7 +73,7 @@ const groups: {
   },
 ];
 
-export function AdminNav() {
+export function AdminNav({ isSelling }: { isSelling: boolean }) {
   const pathname = usePathname();
   return (
     <nav aria-label="Admin" className="grid gap-6">
@@ -76,33 +81,35 @@ export function AdminNav() {
         <div key={label ?? "main"}>
           {label && <p className="px-3 text-sm text-ink-soft">{label}</p>}
           <ul className="mt-1 grid gap-0.5">
-            {links.map(({ href, label: name, icon }) => {
-              const isCurrent =
-                href === "/admin"
-                  ? pathname === href
-                  : pathname.startsWith(href);
-              return (
-                <li key={href}>
-                  <Link
-                    href={href}
-                    aria-current={isCurrent ? "page" : undefined}
-                    className="flex min-h-11 items-center gap-3 rounded-sm px-3 font-medium text-ink-soft hover:bg-shop hover:text-ink aria-[current=page]:bg-machine/10 aria-[current=page]:font-semibold aria-[current=page]:text-machine"
-                  >
-                    <svg
-                      viewBox="0 0 20 20"
-                      aria-hidden="true"
-                      className="size-5 shrink-0 fill-none stroke-current"
-                      strokeWidth="1.5"
-                      strokeLinejoin="round"
-                      strokeLinecap="round"
+            {links
+              .filter(({ href }) => isSelling || href !== "/admin/orders")
+              .map(({ href, label: name, icon }) => {
+                const isCurrent =
+                  href === "/admin"
+                    ? pathname === href
+                    : pathname.startsWith(href);
+                return (
+                  <li key={href}>
+                    <Link
+                      href={href}
+                      aria-current={isCurrent ? "page" : undefined}
+                      className="flex min-h-11 items-center gap-3 rounded-sm px-3 font-medium text-ink-soft hover:bg-shop hover:text-ink aria-[current=page]:bg-machine/10 aria-[current=page]:font-semibold aria-[current=page]:text-machine"
                     >
-                      <path d={icon} />
-                    </svg>
-                    {name}
-                  </Link>
-                </li>
-              );
-            })}
+                      <svg
+                        viewBox="0 0 20 20"
+                        aria-hidden="true"
+                        className="size-5 shrink-0 fill-none stroke-current"
+                        strokeWidth="1.5"
+                        strokeLinejoin="round"
+                        strokeLinecap="round"
+                      >
+                        <path d={icon} />
+                      </svg>
+                      {name}
+                    </Link>
+                  </li>
+                );
+              })}
           </ul>
         </div>
       ))}

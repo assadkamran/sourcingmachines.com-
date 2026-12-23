@@ -6,6 +6,7 @@ import {
   formatCondition,
   formatLocation,
   formatMake,
+  formatMoney,
   formatPrice,
 } from "@/lib/utils/format-listing";
 
@@ -58,9 +59,16 @@ export function ListingCard({
         </dl>
 
         <div className="mt-auto pt-5">
-          <p className="text-lg font-bold">{formatPrice(listing.price)}</p>
+          <p className="text-lg font-bold">
+            {listing.offer
+              ? formatMoney(listing.offer.price, listing.offer.currency)
+              : formatPrice(listing.price)}
+          </p>
           <p className="text-sm text-ink-soft">
-            {listing.price.visibility === "indicative" && "Indicative price. "}
+            {listing.offer
+              ? "Fixed price, shipping not included. "
+              : listing.price.visibility === "indicative" &&
+                "Indicative price. "}
             Supplier:{" "}
             <Link
               href={`/suppliers/${listing.supplierSlug}`}

@@ -22,65 +22,76 @@ export default async function AdminOverviewPage() {
   const { supabase } = await requireAdmin();
   const count = { count: "exact" } as const;
   const headOnly = { ...count, head: true } as const;
-  const [published, approved, listings, suppliers, rfqs, events, files, links] =
-    await Promise.all([
-      supabase
-        .from("listings")
-        .select("id, organizations!inner(status)", headOnly)
-        .eq("status", "approved")
-        .eq("organizations.status", "approved"),
-      supabase
-        .from("organizations")
-        .select("id", headOnly)
-        .eq("status", "approved"),
-      supabase
-        .from("listings")
-        .select("id, title, updated_at, organizations(name)", count)
-        .eq("status", "submitted")
-        .order("updated_at")
-        .limit(WAITING_SHOWN),
-      supabase
-        .from("organizations")
-        .select("id, name, updated_at", count)
-        .eq("status", "pending")
-        .order("updated_at")
-        .limit(WAITING_SHOWN),
-      supabase
-        .from("rfqs")
-        .select(
-          "id, reference, listing_title, created_at, organizations(name)",
-          count,
-        )
-        .eq("status", "open")
-        .order("created_at")
-        .limit(WAITING_SHOWN),
-      supabase
-        .from("admin_audit_events")
-        .select("*")
-        .order("id", { ascending: false })
-        .limit(6),
-      // Uploads and links of approved companies. The others wait with the company.
-      supabase
-        .from("organization_files")
-        .select(
-          "organization_id, created_at, organizations!inner(name, status)",
-        )
-        .eq("wants_public", true)
-        .eq("review_status", "pending")
-        .eq("organizations.status", "approved")
-        .order("created_at")
-        .limit(50),
-      supabase
-        .from("organization_links")
-        .select(
-          "organization_id, created_at, organizations!inner(name, status)",
-        )
-        .eq("wants_public", true)
-        .eq("review_status", "pending")
-        .eq("organizations.status", "approved")
-        .order("created_at")
-        .limit(50),
-    ]);
+  const [
+    published,
+    approved,
+    listings,
+    suppliers,
+    rfqs,
+    events,
+    files,
+    links,
+    orders,
+  ] = await Promise.all([
+    supabase
+      .from("listings")
+      .select("id, organizations!inner(status)", headOnly)
+      .eq("status", "approved")
+      .eq("organizations.status", "approved"),
+    supabase
+      .from("organizations")
+      .select("id", headOnly)
+      .eq("status", "approved"),
+    supabase
+      .from("listings")
+      .select("id, title, updated_at, organizations(name)", count)
+      .eq("status", "submitted")
+      .order("updated_at")
+      .limit(WAITING_SHOWN),
+    supabase
+      .from("organizations")
+      .select("id, name, updated_at", count)
+      .eq("status", "pending")
+      .order("updated_at")
+      .limit(WAITING_SHOWN),
+    supabase
+      .from("rfqs")
+      .select(
+        "id, reference, listing_title, created_at, organizations(name)",
+        count,
+      )
+      .eq("status", "open")
+      .order("created_at")
+      .limit(WAITING_SHOWN),
+    supabase
+      .from("admin_audit_events")
+      .select("*")
+      .order("id", { ascending: false })
+      .limit(6),
+    // Uploads and links of approved companies. The others wait with the company.
+    supabase
+      .from("organization_files")
+      .select("organization_id, created_at, organizations!inner(name, status)")
+      .eq("wants_public", true)
+      .eq("review_status", "pending")
+      .eq("organizations.status", "approved")
+      .order("created_at")
+      .limit(50),
+    supabase
+      .from("organization_links")
+      .select("organization_id, created_at, organizations!inner(name, status)")
+      .eq("wants_public", true)
+      .eq("review_status", "pending")
+      .eq("organizations.status", "approved")
+      .order("created_at")
+      .limit(50),
+    supabase
+      .from("orders")
+      .select("id, reference, listing_title, status, attention, created_at")
+      .or("status.in.(paid,preparing),attention.not.is.null")
+      .order("created_at")
+      .limit(WAITING_SHOWN),
+  ]);
   for (const { error } of [
     published,
     approved,
@@ -90,6 +101,7 @@ export default async function AdminOverviewPage() {
     events,
     files,
     links,
+    orders,
   ])
     if (error) throw error;
 
@@ -130,6 +142,16 @@ export default async function AdminOverviewPage() {
       .map((item) => [item.organization_id, item]),
   );
   const waiting = [
+    ...(orders.data ?? []).map((order) => ({
+      href: `/admin/orders/${order.id}`,
+      title: `${order.reference}, ${order.listing_title}`,
+      detail: order.attention
+        ? "Check the payment of this order"
+        : order.status === "paid"
+          ? "Prepare this paid order"
+          : "Ship this order",
+      since: order.created_at,
+    })),
     ...[...items].map(([id, item]) => ({
       href: `/admin/suppliers/${id}?tab=application`,
       title: item.organizations.name,

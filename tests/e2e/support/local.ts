@@ -169,6 +169,30 @@ export function article(name: string, supplierId?: string) {
   return { id, title, slug: slugOf(title) };
 }
 
+// Puts a listing on sale: 1,000.50 and 99.50 shipping, to Germany and France.
+export const sell = (listingId: string, stock = 3) =>
+  sql(`insert into public.listing_offers (listing_id, is_active, price, shipping_cost, currency, stock, countries, delivery_time, returns_policy, tax_note)
+    values ('${listingId}', true, 1000.50, 99.50, 'EUR', ${stock}, '{DE,FR}', '4 weeks', 'Return it within 14 days.', 'Import duty is not included.')`);
+
+export async function order(buyer: Person, listingId: string): Promise<string> {
+  const { data, error } = await buyer.api.rpc("start_order", {
+    listing: listingId,
+    input: {
+      request_key: crypto.randomUUID(),
+      quantity: 1,
+      expected_total: 1100,
+      expected_currency: "EUR",
+      ship_name: "Bo Buyer",
+      ship_address: "Street 1",
+      ship_city: "Berlin",
+      ship_country: "DE",
+      ship_phone: "+49 30 1234",
+    },
+  });
+  if (error) throw error;
+  return data;
+}
+
 type Mail = { subject: string; text: string; html: string };
 
 export async function mailTo(address: string, subject: RegExp): Promise<Mail> {

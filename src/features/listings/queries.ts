@@ -3,6 +3,7 @@ import { getAllCategories } from "@/features/categories/queries";
 import { allRows } from "@/lib/supabase/all-rows";
 import { createPublicClient } from "@/lib/supabase/public";
 import { countryName } from "@/lib/utils/format-listing";
+import { isSelling } from "@/lib/payments/provider";
 import type { Listing, ListingPage, ListingSearch } from "./types";
 
 export const LISTINGS_PER_PAGE = 24;
@@ -78,9 +79,46 @@ function toListing(row: ListingRow): Listing {
     warranty: row.warranty,
     videoUrl: row.video_url,
     isDemo: row.is_demo,
+    offer: null,
     seoTitle: row.seo_title,
     seoDescription: row.seo_description,
   };
+}
+
+// Adds the fixed prices of what can be bought. Without them people can still ask for a
+// quote, so a problem here does not take the page down.
+async function toListings(
+  supabase: PublicClient,
+  rows: ListingRow[],
+): Promise<Listing[]> {
+  const listings = rows.map(toListing);
+  if (!isSelling() || listings.length === 0) return listings;
+  const { data, error } = await supabase.rpc("listing_sales", {
+    listing_ids: listings.map(({ id }) => id),
+  });
+  if (error) {
+    console.error("Selling prices did not load", error.message);
+    return listings;
+  }
+  const sales = new Map(data.map((sale) => [sale.listing_id, sale]));
+  return listings.map((listing) => {
+    const sale = sales.get(listing.id);
+    return sale
+      ? {
+          ...listing,
+          offer: {
+            price: sale.price,
+            shipping: sale.shipping_cost,
+            currency: sale.currency,
+            countries: sale.countries,
+            deliveryTime: sale.delivery_time,
+            returnsPolicy: sale.returns_policy,
+            taxNote: sale.tax_note,
+            isAvailable: sale.is_available,
+          },
+        }
+      : listing;
+  });
 }
 
 // Every listing is a machine, so these words would only hide good matches.
@@ -177,7 +215,7 @@ export async function searchListings({
   if (error) throw error;
   const total = count ?? 0;
   return {
-    listings: data.map(toListing),
+    listings: await toListings(supabase, data),
     total,
     page,
     pageCount: Math.max(1, Math.ceil(total / LISTINGS_PER_PAGE)),
@@ -209,7 +247,7 @@ export async function getListingsBySupplier(
   if (error) throw error;
   const total = count ?? 0;
   return {
-    listings: data.map(toListing),
+    listings: await toListings(supabase, data),
     total,
     page,
     pageCount: Math.max(1, Math.ceil(total / LISTINGS_PER_PAGE)),
@@ -226,14 +264,14 @@ export async function getRelatedListings(
     .neq("id", listing.id)
     .limit(limit);
   if (error) throw error;
-  return data.map(toListing);
+  return toListings(supabase, data);
 }
 
 export async function getLatestListings(limit = 6): Promise<Listing[]> {
   const supabase = await createPublicClient();
   const { data, error } = await selectListings(supabase).limit(limit);
   if (error) throw error;
-  return data.map(toListing);
+  return toListings(supabase, data);
 }
 
 export const getListingBySlug = cache(
@@ -243,7 +281,7 @@ export const getListingBySlug = cache(
       .eq("slug", slug)
       .maybeSingle();
     if (error) throw error;
-    return data ? toListing(data) : undefined;
+    return data ? (await toListings(supabase, [data]))[0] : undefined;
   },
 );
 

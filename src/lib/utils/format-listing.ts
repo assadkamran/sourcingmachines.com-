@@ -42,11 +42,24 @@ export function formatMake({
 export function formatPrice(price: ListingPrice): string {
   if (price.visibility === "quote_only") return "Price on request";
 
+  // A guide price in whole numbers needs no decimals.
+  return formatMoney(
+    price.amount,
+    price.currency,
+    Number.isInteger(price.amount) ? 0 : 2,
+  );
+}
+
+export function formatMoney(
+  amount: number,
+  currency: string,
+  decimals = 2,
+): string {
   return new Intl.NumberFormat("en", {
     style: "currency",
-    currency: price.currency,
+    currency,
     currencyDisplay: "code",
-    minimumFractionDigits: Number.isInteger(price.amount) ? 0 : 2,
+    minimumFractionDigits: decimals,
     maximumFractionDigits: 2,
-  }).format(price.amount);
+  }).format(amount);
 }

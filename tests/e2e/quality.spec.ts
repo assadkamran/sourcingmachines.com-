@@ -5,8 +5,10 @@ import {
   company,
   listing,
   NO_DATABASE,
+  order,
   PASSWORD,
   person,
+  sell,
   sql,
 } from "./support/local";
 
@@ -350,6 +352,42 @@ test("accessibility and phone width: articles", async ({ page }) => {
     `/admin/articles/${guide.id}?tab=details`,
     `/admin/articles/${guide.id}?tab=search`,
     `/admin/articles/${guide.id}/preview`,
+  ])
+    await check(page, path);
+});
+
+test("accessibility and phone width: buying", async ({ page }) => {
+  const buyer = await person("a11yorders", { name: "Bo Buyer" });
+  const machine = listing(company("Shop", []).id, "For sale");
+  sell(machine.id);
+  const id = await order(buyer, machine.id);
+  await buyer.signIn(page.context());
+  for (const path of [
+    `/machines/${machine.slug}`,
+    `/checkout/${machine.slug}`,
+    `/checkout/pay/${id}`,
+    "/buyer/orders",
+    `/buyer/orders/${id}`,
+  ])
+    await check(page, path);
+});
+
+test("accessibility and phone width: admin orders", async ({ page }) => {
+  const [admin, buyer] = await Promise.all([
+    person("a11yseller2", { admin: "with code" }),
+    person("a11yorders2", { name: "Bo Buyer" }),
+  ]);
+  const machine = listing(company("Shop", []).id, "For sale");
+  sell(machine.id);
+  const id = await order(buyer, machine.id);
+  sql(
+    `update public.orders set status = 'paid', paid_at = now(), attention = 'Check this.' where id = '${id}'`,
+  );
+  await admin.signIn(page.context());
+  for (const path of [
+    "/admin/orders",
+    `/admin/orders/${id}`,
+    `/admin/listings/${machine.id}?tab=selling`,
   ])
     await check(page, path);
 });

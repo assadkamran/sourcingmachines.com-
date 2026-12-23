@@ -8,6 +8,18 @@ export type ListingPrice =
 
 export type ListingImage = { src: string; alt: string };
 
+// A fixed price at which SourcingMachines sells it. Each amount is for one.
+export type ListingOffer = {
+  price: number;
+  shipping: number;
+  currency: string;
+  countries: string[];
+  deliveryTime: string;
+  returnsPolicy: string;
+  taxNote: string;
+  isAvailable: boolean;
+};
+
 export type Listing = {
   id: string;
   slug: string;
@@ -31,6 +43,8 @@ export type Listing = {
   warranty: string | null;
   videoUrl: string | null;
   isDemo: boolean;
+  // Empty when it can only be quoted.
+  offer: ListingOffer | null;
   seoTitle: string | null;
   seoDescription: string | null;
 };

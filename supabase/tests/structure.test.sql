@@ -35,7 +35,8 @@ select is_empty(
 select is(
   (select string_agg(p.proname::text, ',' order by p.proname::text) from pg_proc p where p.pronamespace = 'public'::regnamespace
     and has_function_privilege('anon', p.oid, 'execute')),
-  'company_contact,current_slug,listing_filter_options,record_page_view,record_results', 'visitors can call only the search filter, old address, public contact and visit counting functions');
+  'company_contact,current_slug,listing_filter_options,listing_sales,record_page_view,record_payment,record_results',
+  'visitors can call only these functions');
 select is_empty(
   $$select p.proname from pg_proc p where p.pronamespace in ('public'::regnamespace, 'private'::regnamespace)
     and p.prosecdef and not coalesce(p.proconfig::text like '%search_path=%', false)$$,
