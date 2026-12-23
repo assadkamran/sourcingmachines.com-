@@ -1,5 +1,11 @@
 import Link from "next/link";
-import { SelectField } from "@/components/forms/fields";
+import {
+  activeFilters,
+  contains,
+  Filters,
+  textParam,
+} from "@/components/admin/filters";
+import { SelectField, TextField } from "@/components/forms/fields";
 import {
   linkStyles,
   PageHeading,
@@ -23,18 +29,21 @@ export default async function AdminSuppliersPage({
   const { supabase } = await requireAdmin();
   const params = await searchParams;
   const status = statuses.find((value) => value === params.status);
+  const q = textParam(params.q);
   const page = pageFrom(params.page);
+  const filters = activeFilters({ q, status });
 
   let query = supabase
     .from("organizations")
     .select(
-      "id, name, city, province, status, organization_members(count), listings(count)",
+      "id, name, city, province, status, is_demo, organization_members(role), listings(count), rfqs(count)",
       { count: "exact" },
     )
     .order("name")
     .order("id")
     .range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
   if (status) query = query.eq("status", status);
+  if (q) query = query.or(contains(["name", "city", "province"], q));
   const { data, error, count } = await query;
   if (error) throw error;
 
@@ -45,25 +54,33 @@ export default async function AdminSuppliersPage({
           Add supplier
         </Link>
       </PageHeading>
-      <form className="mb-5 flex flex-wrap items-end gap-4">
-        <SelectField
-          name="status"
-          label="Status"
-          defaultValue={status ?? ""}
-          className="w-56"
-        >
+      <Filters
+        path="/admin/suppliers"
+        isActive={Object.keys(filters).length > 0}
+      >
+        <TextField
+          name="q"
+          label="Company or location"
+          type="search"
+          defaultValue={q}
+        />
+        <SelectField name="status" label="Status" defaultValue={status ?? ""}>
           <option value="">Any status</option>
           {statuses.map((value) => (
             <option key={value}>{value}</option>
           ))}
         </SelectField>
-        <button type="submit" className={buttonStyles("outline")}>
-          Filter
-        </button>
-      </form>
+      </Filters>
       <Table
         label="Suppliers"
-        columns={["Company", "Location", "Members", "Listings", "Status"]}
+        columns={[
+          "Company",
+          "Location",
+          "People",
+          "Listings",
+          "Quote requests",
+          "Status",
+        ]}
         isEmpty={data.length === 0}
         emptyText="No suppliers match."
       >
@@ -76,12 +93,21 @@ export default async function AdminSuppliersPage({
               >
                 {supplier.name}
               </Link>
+              {supplier.is_demo && (
+                <span className="text-sm text-ink-soft"> Demo</span>
+              )}
             </td>
             <td>
               {[supplier.city, supplier.province].filter(Boolean).join(", ")}
             </td>
-            <td>{supplier.organization_members[0]?.count ?? 0}</td>
+            <td>
+              {supplier.organization_members.length}
+              {!supplier.organization_members.some(
+                ({ role }) => role === "owner",
+              ) && <p className="text-ink-soft">No owner yet</p>}
+            </td>
             <td>{supplier.listings[0]?.count ?? 0}</td>
+            <td>{supplier.rfqs[0]?.count ?? 0}</td>
             <td>
               <Status value={supplier.status} />
             </td>
@@ -92,7 +118,7 @@ export default async function AdminSuppliersPage({
         page={page}
         total={count ?? 0}
         path="/admin/suppliers"
-        params={status ? { status } : {}}
+        params={filters}
       />
     </>
   );

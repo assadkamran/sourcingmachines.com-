@@ -7,17 +7,25 @@ import { requireAdmin } from "@/lib/auth/admin";
 
 export const metadata = { title: "Add listing" };
 
-export default async function NewListingPage() {
+export default async function NewListingPage({
+  searchParams,
+}: PageProps<"/admin/listings/new">) {
   const { supabase } = await requireAdmin();
   const { data: suppliers, error } = await supabase
     .from("organizations")
     .select("id, name, status")
     .order("name");
   if (error) throw error;
+  // Set when coming from a supplier's page.
+  const wanted = (await searchParams).supplier;
+  const chosen = suppliers.find(({ id }) => id === wanted)?.id;
 
   return (
     <>
-      <PageHeading title="Add listing" />
+      <PageHeading
+        title="Add listing"
+        parent={{ href: "/admin/listings", label: "Listings" }}
+      />
       <Panel
         title="Listing details"
         intro="The listing is saved as a draft that belongs to the supplier you choose. You can add images and publish it on the next page."
@@ -27,7 +35,7 @@ export default async function NewListingPage() {
             name="organization_id"
             label="Supplier that owns this listing"
             required
-            defaultValue=""
+            defaultValue={chosen ?? ""}
           >
             <option value="">Choose</option>
             {suppliers.map(({ id, name, status }) => (

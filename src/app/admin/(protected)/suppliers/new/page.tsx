@@ -11,7 +11,10 @@ export default async function NewSupplierPage() {
 
   return (
     <>
-      <PageHeading title="Add supplier" />
+      <PageHeading
+        title="Add supplier"
+        parent={{ href: "/admin/suppliers", label: "Suppliers" }}
+      />
       <Panel
         title="Company"
         intro="The company starts as pending. Approve it on the next page when you have checked it."

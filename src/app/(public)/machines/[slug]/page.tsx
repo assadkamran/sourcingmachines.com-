@@ -3,12 +3,15 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ListingCard } from "@/components/listings/listing-card";
 import { ListingPicture } from "@/components/listings/listing-picture";
+import { Breadcrumbs } from "@/components/navigation/breadcrumbs";
+import { JsonLd } from "@/components/seo/json-ld";
 import { buttonStyles } from "@/components/ui/button-styles";
 import { getAllCategories } from "@/features/categories/queries";
 import {
   getListingBySlug,
   getRelatedListings,
 } from "@/features/listings/queries";
+import { absoluteUrl, pageMetadata } from "@/lib/seo";
 import {
   formatCondition,
   formatLocation,
@@ -22,13 +25,22 @@ export async function generateMetadata({
   const { slug } = await params;
   const listing = await getListingBySlug(slug);
   if (!listing) notFound();
-  return {
+  return pageMetadata({
     title: listing.title,
-    description: listing.description.slice(0, 160),
-  };
+    description: listing.description,
+    path: `/machines/${listing.slug}`,
+    image: listing.images[0],
+    index: !listing.isDemo,
+  });
 }
 
 export const instant = false;
+
+const schemaConditions = {
+  new: "https://schema.org/NewCondition",
+  used: "https://schema.org/UsedCondition",
+  refurbished: "https://schema.org/RefurbishedCondition",
+};
 
 export default async function ListingPage({
   params,
@@ -42,6 +54,7 @@ export default async function ListingPage({
     getRelatedListings(listing),
   ]);
   const category = categories.find(({ id }) => id === listing.categoryId);
+  const parent = categories.find(({ id }) => id === category?.parentId);
   const [mainImage, ...otherImages] = listing.images;
 
   const facts = [
@@ -58,7 +71,37 @@ export default async function ListingPage({
 
   return (
     <>
-      <div className="page-width grid gap-10 py-10 lg:grid-cols-[1.1fr_0.9fr] lg:gap-14 lg:py-14">
+      {!listing.isDemo && (
+        // No offer, price or availability: the price is only a guide, and the
+        // supplier confirms everything in a quote.
+        <JsonLd
+          data={{
+            "@type": "Product",
+            name: listing.title,
+            description: listing.description,
+            url: absoluteUrl(`/machines/${listing.slug}`),
+            image: listing.images.map(({ src }) => absoluteUrl(src)),
+            category: category?.name,
+            itemCondition: schemaConditions[listing.condition],
+            model: listing.model ?? undefined,
+            brand: listing.manufacturer
+              ? { "@type": "Brand", name: listing.manufacturer }
+              : undefined,
+          }}
+        />
+      )}
+      <div className="page-width pt-6">
+        <Breadcrumbs
+          items={[
+            { name: "Machinery", path: "/machines" },
+            ...[parent, category]
+              .filter((item) => item !== undefined)
+              .map(({ name, slug }) => ({ name, path: `/categories/${slug}` })),
+            { name: listing.title, path: `/machines/${listing.slug}` },
+          ]}
+        />
+      </div>
+      <div className="page-width grid gap-10 pt-6 pb-10 lg:grid-cols-[1.1fr_0.9fr] lg:gap-14 lg:pb-14">
         <div>
           <div className="relative aspect-[4/3] overflow-hidden rounded-plate bg-drawing">
             <ListingPicture
@@ -90,17 +133,7 @@ export default async function ListingPage({
         </div>
 
         <div>
-          {category && (
-            <p className="text-ink-soft">
-              <Link
-                href={`/categories/${category.slug}`}
-                className="underline decoration-line underline-offset-2 hover:decoration-ink"
-              >
-                {category.name}
-              </Link>
-            </p>
-          )}
-          <h1 className="mt-2 text-3xl leading-tight font-bold tracking-tight text-balance sm:text-4xl">
+          <h1 className="text-3xl leading-tight font-bold tracking-tight text-balance sm:text-4xl">
             {listing.title}
           </h1>
           <p className="mt-3 text-lg text-ink-soft">{formatMake(listing)}</p>

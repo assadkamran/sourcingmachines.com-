@@ -205,6 +205,8 @@ export const memberSchema = z.object({
   reason: reasonSchema,
 });
 
+export const ownerInviteSchema = memberSchema.omit({ role: true });
+
 export function slugify(text: string): string {
   return text
     .normalize("NFKD")

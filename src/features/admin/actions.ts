@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import {
@@ -11,6 +12,7 @@ import {
 } from "@/lib/actions/result";
 import { addImage, removeImage, updateImage } from "@/features/listings/manage";
 import { requireAdmin } from "@/lib/auth/admin";
+import { siteUrl } from "@/lib/seo";
 import {
   categorySchema,
   idSchema,
@@ -20,6 +22,7 @@ import {
   newOrganizationSchema,
   organizationActions,
   organizationSchema,
+  ownerInviteSchema,
   reasonSchema,
   rfqStatuses,
   slugify,
@@ -271,6 +274,51 @@ export async function removeMember(
     reason: input.data.reason,
   });
   return error ? failed(error) : done("Member removed.");
+}
+
+export async function inviteOwner(
+  organizationId: string,
+  _: ActionState,
+  form: FormData,
+): Promise<ActionState> {
+  const { supabase } = await requireAdmin();
+  const input = ownerInviteSchema
+    .extend({ id: idSchema })
+    .safeParse({ ...Object.fromEntries(form), id: organizationId });
+  if (!input.success) return invalid(input.error);
+
+  const { data: code, error } = await supabase.rpc("admin_invite_owner", {
+    organization_id: input.data.id,
+    email: input.data.email,
+    reason: input.data.reason,
+  });
+  if (error) return failed(error);
+  const origin = (await headers()).get("origin") ?? siteUrl;
+  return {
+    ...done(
+      "Link made. Copy it now, it is not shown again. We do not email it, so send it to them yourself.",
+    ),
+    // After the "#", browsers keep it to themselves, so it is in no server log.
+    link: `${origin}/supplier/claim#${code}`,
+  };
+}
+
+export async function cancelOwnerInvite(
+  organizationId: string,
+  _: ActionState,
+  form: FormData,
+): Promise<ActionState> {
+  const { supabase } = await requireAdmin();
+  const input = z
+    .object({ id: idSchema, reason: reasonSchema })
+    .safeParse({ ...Object.fromEntries(form), id: organizationId });
+  if (!input.success) return invalid(input.error);
+
+  const { error } = await supabase.rpc("admin_cancel_owner_invite", {
+    organization_id: input.data.id,
+    reason: input.data.reason,
+  });
+  return error ? failed(error) : done("Invitation cancelled.");
 }
 
 // Categories -------------------------------------------------------------------

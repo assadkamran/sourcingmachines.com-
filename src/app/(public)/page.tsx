@@ -8,9 +8,19 @@ import {
   MachineSearchSkeleton,
 } from "@/components/listings/machine-search";
 import { QuoteRequestPlate } from "@/components/listings/quote-request-plate";
+import { JsonLd } from "@/components/seo/json-ld";
 import { buttonStyles } from "@/components/ui/button-styles";
 import { getCategories } from "@/features/categories/queries";
 import { getLatestListings } from "@/features/listings/queries";
+import { absoluteUrl, pageMetadata, siteName, siteUrl } from "@/lib/seo";
+
+export const metadata = pageMetadata({
+  title: "SourcingMachines: industrial machinery from China",
+  isFullTitle: true,
+  description:
+    "Find industrial machinery from suppliers in China, compare condition, location and specifications, and request a quote from the supplier.",
+  path: "/",
+});
 
 const exampleSearches = ["CNC lathe", "Reflow oven", "Excavator", "Generator"];
 
@@ -120,6 +130,27 @@ function SectionLoading({ children }: { children: string }) {
 export default function Home() {
   return (
     <>
+      <JsonLd
+        data={{
+          "@graph": [
+            {
+              "@type": "Organization",
+              "@id": `${siteUrl}/#organization`,
+              name: siteName,
+              url: absoluteUrl("/"),
+              logo: absoluteUrl("/icon.svg"),
+            },
+            {
+              "@type": "WebSite",
+              "@id": `${siteUrl}/#website`,
+              name: siteName,
+              url: absoluteUrl("/"),
+              inLanguage: "en",
+              publisher: { "@id": `${siteUrl}/#organization` },
+            },
+          ],
+        }}
+      />
       <section aria-labelledby="hero-heading" className="relative bg-shop">
         <div className="relative h-52 sm:h-72 lg:absolute lg:inset-y-0 lg:right-0 lg:h-auto lg:w-[58%]">
           <Image

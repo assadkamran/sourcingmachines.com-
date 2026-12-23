@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import {
@@ -11,21 +12,40 @@ import {
   MachineSearchSkeleton,
 } from "@/components/listings/machine-search";
 import { ResultsLayout } from "@/components/listings/results-layout";
-import { getCategoryBySlug } from "@/features/categories/queries";
+import { Breadcrumbs } from "@/components/navigation/breadcrumbs";
+import {
+  getAllCategories,
+  getCategoryBySlug,
+} from "@/features/categories/queries";
+import type { Category } from "@/features/categories/types";
 import { parseMachineSearch } from "@/features/listings/parse-search";
 import { searchListings } from "@/features/listings/queries";
+import { isRefined, pageMetadata } from "@/lib/seo";
 import { toSearchParams } from "@/lib/validation/machine-search";
+
+async function getParent({ parentId }: Category) {
+  return (await getAllCategories()).find(({ id }) => id === parentId);
+}
 
 export async function generateMetadata({
   params,
+  searchParams,
 }: PageProps<"/categories/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const category = await getCategoryBySlug(slug);
   if (!category) notFound();
-  return {
-    title: category.name,
-    description: category.description || undefined,
-  };
+  const parent = await getParent(category);
+  // Two main categories can each have a "Conveyors", so name the parent too.
+  const title = parent ? `${category.name}: ${parent.name}` : category.name;
+  return pageMetadata({
+    title,
+    description:
+      category.description ||
+      `${title}. Browse machinery from suppliers in China, compare condition, location and specifications, and request a quote.`,
+    path: `/categories/${category.slug}`,
+    image: category.image ?? undefined,
+    index: !isRefined(Object.keys(await searchParams)),
+  });
 }
 
 export const instant = false;
@@ -76,6 +96,7 @@ export default async function CategoryPage({
   const { slug } = await params;
   const category = await getCategoryBySlug(slug);
   if (!category) notFound();
+  const parent = await getParent(category);
 
   return (
     <>
@@ -97,12 +118,41 @@ export default async function CategoryPage({
         </div>
         <div className="relative page-width py-10 lg:py-12">
           <div className="lg:w-[60%]">
-            <h1 className="text-3xl leading-tight font-bold tracking-tight text-balance sm:text-4xl">
+            <Breadcrumbs
+              isOnMachine
+              items={[
+                { name: "Machinery", path: "/machines" },
+                ...(parent ? [parent] : []),
+                category,
+              ].map((item) =>
+                "path" in item
+                  ? item
+                  : { name: item.name, path: `/categories/${item.slug}` },
+              )}
+            />
+            <h1 className="mt-3 text-3xl leading-tight font-bold tracking-tight text-balance sm:text-4xl">
               {category.name}
             </h1>
             <p className="mt-3 max-w-[56ch] text-lg leading-relaxed text-machine-soft">
               {category.description}
             </p>
+            {category.subcategories.length > 0 && (
+              <ul
+                aria-label="Subcategories"
+                className="mt-4 flex flex-wrap gap-x-5"
+              >
+                {category.subcategories.map(({ slug, name }) => (
+                  <li key={slug}>
+                    <Link
+                      href={`/categories/${slug}`}
+                      className="inline-block py-1 underline decoration-machine-line underline-offset-4 hover:decoration-white"
+                    >
+                      {name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
             <div className="mt-7">
               <Suspense fallback={<MachineSearchSkeleton showFilters />}>
                 <CategorySearch slug={slug} searchParams={searchParams} />

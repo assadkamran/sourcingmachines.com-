@@ -1,6 +1,11 @@
 import type { z } from "zod";
 
-export type ActionState = { errors?: string[]; success?: string };
+export type ActionState = {
+  errors?: string[];
+  success?: string;
+  // Shown once, to copy. It is not stored anywhere in readable form.
+  link?: string;
+};
 
 export type FormAction = (
   state: ActionState,

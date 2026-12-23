@@ -3,14 +3,28 @@ import { buttonStyles } from "@/components/ui/button-styles";
 
 export function PageHeading({
   title,
+  parent,
   children,
 }: {
   title: string;
+  parent?: { href: string; label: string };
   children?: React.ReactNode;
 }) {
   return (
-    <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-      <h1 className="text-3xl font-bold tracking-tight break-words">{title}</h1>
+    <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+      <div className="min-w-0">
+        {parent && (
+          <nav aria-label="Breadcrumb" className="mb-1 text-ink-soft">
+            <Link href={parent.href} className={linkStyles}>
+              {parent.label}
+            </Link>{" "}
+            <span aria-hidden="true">/</span>
+          </nav>
+        )}
+        <h1 className="text-3xl font-bold tracking-tight break-words">
+          {title}
+        </h1>
+      </div>
       {children}
     </div>
   );

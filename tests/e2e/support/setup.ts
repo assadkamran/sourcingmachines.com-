@@ -40,6 +40,7 @@ export default async function cleanUp() {
     delete from public.rfqs where buyer_id in (select id from people);
     delete from public.listings where slug like 'e2e-probe-%';
     delete from public.organizations where slug like 'e2e-probe-%';
+    delete from private.slug_history where slug like 'e2e-probe-%';
     delete from auth.users where id in (select id from people);
     -- The one place that removes audit entries: those about test records.
     alter table public.admin_audit_events disable trigger append_only;

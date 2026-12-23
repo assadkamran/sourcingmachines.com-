@@ -28,7 +28,7 @@ Use the current stable releases when scaffolding. Keep Supabase schema and polic
 
 ## Start here
 
-1. Read `CLAUDE.md` and `docs/PRODUCT_SPEC.md`.
+1. Read `CLAUDE.md`, `docs/PRODUCT_SPEC.md`, and the newer brief in `docs/BLUEPRINT.md` with `docs/GAP_ANALYSIS.md`.
 2. Follow `docs/BUILD_PLAN.md` one phase at a time.
 3. Start Claude Code in this project directory and paste the prompt at the end of `docs/BUILD_PLAN.md`.
 4. Build and verify locally before considering any hosted deployment.
@@ -71,16 +71,19 @@ It cannot send real email. Changes to the auth settings or email templates need 
 | `/buyer/rfqs`, `/buyer/rfqs/[id]` | All requests you sent; read, reply, mark as negotiating, close or cancel |
 | `/supplier/rfqs`, `/supplier/rfqs/[id]` | Requests your approved companies received; reply and send quotes |
 | `/supplier/onboarding` | Register a company |
+| `/supplier/claim` | Take over a company an administrator prepared, with a claim link |
 | `/supplier/dashboard`, `/supplier/company/[id]` | Your companies, their people and requests received |
 | `/supplier/listings` | Add, edit and submit listings of your approved companies |
 
 ### Admin area
 
-`/admin` works only when `ADMIN_ENABLED=true` is set for the running app; otherwise it returns 404. The preview site does not set it.
+`/admin` works only when `ADMIN_ENABLED=true` is set for the running app; otherwise it returns 404. The preview site has it on since 2026-12-23.
 
 1. Open Supabase Studio, then **Authentication > Users > Add user**, and create your account with a strong password and **Auto Confirm User** on.
 2. On the server, run `pnpm admin:grant you@example.com`.
 3. Sign in at http://localhost:3400/auth/sign-in. The first time, scan the picture with an authenticator app and enter its code; after that, every admin sign-in asks for a code. Then `/admin` opens. If the phone is lost, run `pnpm admin:reset-code you@example.com`. Uploaded images load through the site, so port 54321 is not needed for them.
+
+To hand a prepared company to its supplier, open it under **Suppliers** and use **Invite the owner**. The link is shown once, lasts 14 days and works only for the email address you enter. The site does not email it, so send it yourself.
 
 Database commands (local Supabase must be running):
 
@@ -119,15 +122,19 @@ The homepage, `/machines`, `/machines/[slug]`, `/categories/[slug]` and `/suppli
 
 `/machines/[slug]/request-quote` is the quote request form; it needs a signed-in account. About, Contact, Privacy and Terms are short pages. Privacy and Terms are placeholders awaiting legal review.
 
+`/sitemap.xml` and `/robots.txt` are made by the app. The sitemap leaves out demo records, so it holds only fixed pages and categories until real listings exist. The public address is set in `src/lib/seo.ts`.
+
 Product assumptions and technical choices are recorded in `docs/DECISIONS.md`.
 
-## Preview site
+## Public demo site
 
-https://preview.sourcingmachines.com runs on this server with its own database and fictional demo data. On the server, as root:
+https://sourcingmachines.com and https://preview.sourcingmachines.com show the same app and database: a deploy or data change appears on both. `www` redirects to the main address. The site runs on this server with its own database and fictional demo data. On the server, as root:
 
 ```bash
 bash scripts/preview-database.sh   # start it, or apply new migrations
 bash scripts/deploy-preview.sh     # build and publish; rolls back if it does not start
 ```
 
-New accounts are closed there, `/admin` is off and no emails are sent. The two test accounts are in `/root/.sourcingmachines-preview-accounts`.
+New accounts are closed there and no emails are sent. The two test accounts and the administrator are in `/root/.sourcingmachines-preview-accounts`.
+
+`/admin` is on, set by `/etc/systemd/system/sourcingmachines-preview.service.d/admin.conf`. To close it, delete that file, then run `systemctl daemon-reload` and `systemctl restart sourcingmachines-preview`. `pnpm admin:grant` and `pnpm admin:reset-code` change only the local database, not the preview.

@@ -28,7 +28,7 @@ export const getAllCategories = cache(async (): Promise<Category[]> => {
       description: row.description,
       subcategories: data
         .filter(({ parent_id }) => parent_id === row.id)
-        .map(({ name }) => name),
+        .map(({ slug, name }) => ({ slug, name })),
       image: path
         ? { src: path, alt: row.image_alt ?? parent?.image_alt ?? "" }
         : null,

@@ -9,7 +9,7 @@ import {
   notSaved,
 } from "@/lib/actions/result";
 import { getMemberships, requireUser } from "@/lib/auth/session";
-import { invitationSchema } from "@/lib/validation/account";
+import { claimSchema, invitationSchema } from "@/lib/validation/account";
 import { idSchema, organizationSchema } from "@/lib/validation/admin";
 
 // Each action checks the person's role in this company, then the database checks
@@ -189,4 +189,19 @@ export async function answerInvitation(
   revalidatePath("/", "layout");
   if (accept === true) redirect("/supplier/dashboard");
   return { success: "Invitation declined." };
+}
+
+export async function claimCompany(
+  _: ActionState,
+  form: FormData,
+): Promise<ActionState> {
+  const { supabase } = await requireUser("/supplier/claim");
+  const input = claimSchema.safeParse(Object.fromEntries(form));
+  if (!input.success) return invalid(input.error);
+  const { data, error } = await supabase.rpc("claim_company", {
+    code: input.data.code,
+  });
+  if (error) return failed(error);
+  revalidatePath("/", "layout");
+  redirect(`/supplier/company/${data}`);
 }

@@ -1,5 +1,6 @@
 import { cache } from "react";
 import { getAllCategories } from "@/features/categories/queries";
+import { allRows } from "@/lib/supabase/all-rows";
 import { createPublicClient } from "@/lib/supabase/public";
 import { countryName } from "@/lib/utils/format-listing";
 import type { Listing, ListingPage, ListingSearch } from "./types";
@@ -242,3 +243,18 @@ export const getListingBySlug = cache(
     return data ? toListing(data) : undefined;
   },
 );
+
+// Demo listings are fictional, so search engines are not sent to them.
+export async function getSitemapListings() {
+  const supabase = await createPublicClient();
+  return allRows((from, to) =>
+    supabase
+      .from("listings")
+      .select("slug, updated_at, organizations!inner(status)")
+      .eq("status", "approved")
+      .eq("organizations.status", "approved")
+      .eq("is_demo", false)
+      .order("id")
+      .range(from, to),
+  );
+}

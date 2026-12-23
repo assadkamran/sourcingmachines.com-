@@ -16,8 +16,10 @@
 - **`https://preview.sourcingmachines.com` was put online at the owner's request.** It has been public, with no password, since 2026-12-22 at the owner's request, and is marked noindex. It is not the launch.
 - **Path:** CloudPanel site, then an nginx proxy on `127.0.0.1:3401` (`/etc/nginx/sites-enabled/sourcingmachines-preview-gate.conf`), then the app on `127.0.0.1:3402` (`sourcingmachines-preview` systemd service, running as `smpreview`).
 - **Update it** with `scripts/deploy-preview.sh`. Releases are in `/opt/sourcingmachines-preview`.
-- **Its own database.** Since the owner's request on 2026-12-22 the preview runs the current app with a second Supabase in Docker (`scripts/preview-database.sh`, port 55321, private to the server, own keys in `/opt/sourcingmachines-preview-db`). The development database is never used. New accounts are closed and `/admin` is off. No emails are sent.
+- **Its own database.** Since the owner's request on 2026-12-22 the preview runs the current app with a second Supabase in Docker (`scripts/preview-database.sh`, port 55321, private to the server, own keys in `/opt/sourcingmachines-preview-db`). The development database is never used. New accounts are closed. No emails are sent.
+- **`/admin` is open on the preview** since 2026-12-23, at the owner's request. It is set by a systemd drop-in, so deploys keep it. It has one administrator, separate from the local one, who must use an authenticator code.
 - DNS is managed in Cloudflare.
+- **`https://sourcingmachines.com` shows the same demo site** since 2026-12-23, at the owner's request. It is a second CloudPanel site (user `smlive`) in front of the same proxy on `127.0.0.1:3401`, so it shares the preview's app, database, closed sign-up and noindex header. It is not the full launch: see `docs/SECURITY.md` and `docs/STAGING.md`.
 
 ## Homepage redesign (2026-12-22)
 
@@ -90,7 +92,7 @@ The site uses Archivo, stored in `src/app/fonts` under the SIL Open Font License
 - **A company with members must keep an owner.**
 - **Categories** are deactivated, not deleted.
 - **Listing images** are in a private storage bucket. A file is readable only when its listing is. The server checks the size and the file's first bytes. Supplier uploads come in Phase 4.
-- **The admin area is off by default**, because the preview site is public.
+- **The admin area is off by default**, so a public server opens it only on purpose. The preview did so on 2026-12-23.
 - **Any signed-in account can send a quote request**, including supplier users, but not to their own company (confirmed by the owner in Phase 2B).
 
 ## Phase 2B public pages and combined roles (2026-12-22)
@@ -155,3 +157,35 @@ The site uses Archivo, stored in `src/app/fonts` under the SIL Open Font License
 - **Limits in memory:** enough for one server and no extra service. Move them to a shared store when there is a second server.
 - **Restore by swapping:** restoring over an existing Supabase database fails on its internal partitions, so a backup is loaded beside it and renamed.
 - **No component tests:** the rules live in the database and the flows in the browser, and both are tested there. Vitest is not installed.
+
+## Phase 7 search engine basics (2026-12-23)
+
+- **One public address**, `https://sourcingmachines.com`, is fixed in `src/lib/seo.ts`. Copies of the site name it as the original.
+- **The public demo stays out of search engines.** Its nginx proxy still adds `noindex` to everything. Remove that only at launch.
+- **Demo listings and suppliers** are never indexed, are not in the sitemap and have no product data, because they are fictional.
+- **Searches, filters and page 2 onwards** are `noindex` with no canonical link, in the page and in a header. Their combinations are endless. The sitemap lists every machine instead. Tracking parameters do not count as another page.
+- **`robots.txt` blocks nothing.** Private pages need a sign-in and answer with `noindex`, which a search engine sees only if it may open them.
+- **Product data has no offer, price or availability.** An indicative price is a guide, not an offer. Without an offer, Google does not show product rich results; that is accepted.
+- **The sitemap is read from the database on each request** and fails when the database does not answer, so search engines do not take an empty list for the truth. Split it before it reaches 50,000 addresses.
+- **Subcategories** name their parent in the title, because two categories have "Conveyors".
+
+## Phase 8 claim links, approval date and old addresses (2026-12-23)
+
+- **Claim links have their own private table**, not `organization_invitations`, because owners can read every column there. Ordinary invitations are unchanged.
+- **Making a new link replaces the old one.** Any link also dies when the company gets an owner another way, and stays dead if that owner leaves.
+- **A wrong, used, expired or misdirected code gives one and the same answer.**
+- **After creating an account** the person opens the link again, because the confirmation email may open elsewhere. After signing in they do not have to.
+- **The audit log** records that an owner was invited, by whom and why, but not the email address. The claim records the account.
+- **The approval date is the first approval** and never changes. It is empty for demo companies and wherever no approval was recorded. Who approved it stays in the audit log, because `organizations` is readable by everyone.
+- **Old addresses** are kept only if the page may have been public. They redirect with a 301 that browsers keep for an hour, straight to the latest address, and only while that page is public. Nobody else can take an old address; its owner can go back to it.
+- **A company's address** still cannot be changed on the site. The database already keeps its old one if that is added.
+- **Missing pages behind HTTPS** returned error 500 on the public site, also before this phase. `src/proxy.ts` now uses plain HTTP for that internal call, and a browser test imitates the public proxy.
+- **Published to the public demo** on 2026-12-23 at the owner's request, with its own database migrated. It stays noindex, with fictional data and closed sign-up, so a person can claim a company there only with an account the owner gives them.
+
+## Phase 12 admin workspace (2026-12-23)
+
+- **Only pages that work are in the menu.** Articles, analytics and Merchant Center appear when they are built.
+- **Every figure is counted when the page opens.** "Published listings" counts what visitors can see, so an approved listing of a suspended supplier is left out.
+- **Needs attention** holds submitted listings, pending suppliers and unanswered quote requests, longest wait first. The wait of a listing or supplier is counted from its last change.
+- **The accounts page only reads.** Membership is changed on the company's page, with a reason, and administrators are still made only on the server. Emails come from `admin_find_people`, which refuses anyone but an administrator with a code.
+- **Audit log search** covers the action and the reason. It does not search by administrator.

@@ -12,13 +12,20 @@ import { ResultsLayout } from "@/components/listings/results-layout";
 import { getCategoryBySlug } from "@/features/categories/queries";
 import { parseMachineSearch } from "@/features/listings/parse-search";
 import { searchListings } from "@/features/listings/queries";
+import { isRefined, pageMetadata } from "@/lib/seo";
 import { toSearchParams } from "@/lib/validation/machine-search";
 
-export const metadata: Metadata = {
-  title: "Search machinery",
-  description:
-    "Search machinery listings by keyword, category, condition, manufacturer, location and price.",
-};
+export async function generateMetadata({
+  searchParams,
+}: PageProps<"/machines">): Promise<Metadata> {
+  return pageMetadata({
+    title: "Search machinery",
+    description:
+      "Search machinery listings by keyword, category, condition, manufacturer, location and price.",
+    path: "/machines",
+    index: !isRefined(Object.keys(await searchParams)),
+  });
+}
 
 type SearchProps = Pick<PageProps<"/machines">, "searchParams">;
 

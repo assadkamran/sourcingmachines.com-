@@ -102,6 +102,17 @@ export function ActionForm({
       <p role="status" className="font-medium text-machine empty:hidden">
         {isPending ? pendingLabel : state.success}
       </p>
+      {state.link && !isPending && (
+        <label className="block font-semibold">
+          Link to copy
+          <input
+            readOnly
+            value={state.link}
+            onFocus={(event) => event.currentTarget.select()}
+            className="mt-1 h-11 w-full rounded-sm border border-ink-soft/60 bg-shop px-3 font-normal"
+          />
+        </label>
+      )}
       <div className="flex flex-wrap gap-3">
         <button
           type="submit"

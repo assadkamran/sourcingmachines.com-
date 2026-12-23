@@ -56,6 +56,17 @@ export const invitationSchema = z.object({
   role: z.enum(["owner", "member"], { error: "Choose a role" }),
 });
 
+// Accepts the whole link too, in case someone pastes that.
+export const claimSchema = z.object({
+  code: z
+    .string()
+    .trim()
+    .transform((value) => value.split("#").at(-1) ?? "")
+    .pipe(
+      z.string().regex(/^[0-9a-f]{64}$/, "Enter the claim code from your link"),
+    ),
+});
+
 // Where to go after sign-in or sign-up. Only pages of this site that need an
 // account, so a crafted link cannot send someone elsewhere. The value can come from
 // a link, a form, a cookie or the account's own data: check it each time it is used.

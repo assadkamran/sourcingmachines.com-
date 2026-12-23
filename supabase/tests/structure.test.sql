@@ -22,13 +22,13 @@ select is_empty(
 select is_empty(
   $$select column_name from information_schema.column_privileges
     where grantee = 'authenticated' and privilege_type in ('INSERT', 'UPDATE') and table_schema = 'public'
-    and column_name in ('id', 'is_demo', 'published_at', 'buyer_id', 'sender_id', 'sender_party', 'reference', 'created_at')
+    and column_name in ('id', 'is_demo', 'published_at', 'approved_at', 'buyer_id', 'sender_id', 'sender_party', 'reference', 'created_at')
     and table_name <> 'categories'$$,
   'server-controlled columns are not writable');
 select is(
-  (select string_agg(p.proname::text, ',') from pg_proc p where p.pronamespace = 'public'::regnamespace
+  (select string_agg(p.proname::text, ',' order by p.proname::text) from pg_proc p where p.pronamespace = 'public'::regnamespace
     and has_function_privilege('anon', p.oid, 'execute')),
-  'listing_filter_options', 'visitors can call only the search filter function');
+  'current_slug,listing_filter_options', 'visitors can call only the search filter and old address functions');
 select is_empty(
   $$select p.proname from pg_proc p where p.pronamespace in ('public'::regnamespace, 'private'::regnamespace)
     and p.prosecdef and not coalesce(p.proconfig::text like '%search_path=%', false)$$,

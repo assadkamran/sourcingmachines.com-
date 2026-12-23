@@ -24,6 +24,7 @@ Help international buyers find machinery offered by China-based suppliers and in
 | Change the supplier that owns a listing | No | No | No | No | Yes, with reason |
 | Edit a company profile | No | No | No | Own | All |
 | Manage company members | No | No | No | Own | All, with reason |
+| Invite the first owner with a claim link | No | No | No | No | Yes, with reason |
 | Approve, reject, suspend or reactivate a supplier | No | No | No | No | Yes, with reason |
 | Manage categories | No | No | No | No | Yes |
 | Send an RFQ | No | Yes | Yes, except to a company they belong to | Yes, except to a company they belong to | Not part of the role |

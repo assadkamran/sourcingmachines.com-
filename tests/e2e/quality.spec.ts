@@ -50,6 +50,7 @@ const publicPages = {
   "suppliers and text": [
     "/suppliers/greyheron-industrial",
     "/supplier/onboarding",
+    "/supplier/claim",
     "/about",
     "/contact",
     "/privacy",
@@ -147,6 +148,7 @@ test("accessibility and phone width: admin", async ({ page }) => {
     "/admin/rfqs",
     `/admin/rfqs/${rfq}`,
     "/admin/audit",
+    "/admin/accounts",
   ])
     await check(page, path);
 });

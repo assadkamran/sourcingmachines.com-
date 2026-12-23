@@ -32,10 +32,13 @@ export default async function AdminRfqPage({
 
   return (
     <>
-      <PageHeading title={`Quote request ${rfq.reference}`}>
+      <PageHeading
+        title={`Quote request ${rfq.reference}`}
+        parent={{ href: "/admin/rfqs", label: "Quote requests" }}
+      >
         <Status value={rfq.status} />
       </PageHeading>
-      <div className="grid items-start gap-6 lg:grid-cols-[1.6fr_1fr]">
+      <div className="grid items-start gap-6 xl:grid-cols-[1.6fr_1fr]">
         <div className="grid gap-6">
           <Panel title="Request">
             <RequestFacts rfq={rfq}>

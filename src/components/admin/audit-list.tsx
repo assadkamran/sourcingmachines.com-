@@ -17,6 +17,53 @@ export async function getEmails(
   return new Map(data.map(({ user_id, email }) => [user_id, email]));
 }
 
+const kinds: Record<string, string> = {
+  listing: "Listing",
+  organization: "Supplier",
+  category: "Category",
+  rfq: "Quote request",
+  admin: "Admin account",
+};
+
+// The present name and page of each item in the log.
+export async function getItems(
+  supabase: SupabaseClient<Database>,
+  events: Pick<AuditEvent, "entity_type" | "entity_id">[],
+): Promise<Map<string, { name: string; href?: string }>> {
+  const ids = (type: string) => [
+    ...new Set(
+      events
+        .filter(({ entity_type }) => entity_type === type)
+        .map(({ entity_id }) => entity_id),
+    ),
+  ];
+  const [listings, suppliers, categories, rfqs, admins] = await Promise.all([
+    supabase.from("listings").select("id, name:title").in("id", ids("listing")),
+    supabase
+      .from("organizations")
+      .select("id, name")
+      .in("id", ids("organization")),
+    supabase.from("categories").select("id, name").in("id", ids("category")),
+    supabase.from("rfqs").select("id, name:reference").in("id", ids("rfq")),
+    getEmails(supabase, ids("admin")),
+  ]);
+  const items = new Map<string, { name: string; href?: string }>();
+  for (const { entity_type, entity_id } of events)
+    items.set(entity_id, { name: kinds[entity_type] ?? entity_type });
+  for (const [path, { data, error }] of Object.entries({
+    listings,
+    suppliers,
+    categories,
+    rfqs,
+  })) {
+    if (error) throw error;
+    for (const { id, name } of data)
+      items.set(id, { name, href: `/admin/${path}/${id}` });
+  }
+  for (const [id, email] of admins) items.set(id, { name: email });
+  return items;
+}
+
 export function actorName(
   event: Pick<AuditEvent, "actor_id" | "actor_is_admin">,
   emails: Map<string, string>,

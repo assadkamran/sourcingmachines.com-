@@ -13,8 +13,11 @@
 | 4 | Complete (2026-12-22), supplier listings, photos and review, local only |
 | 5 | Complete (2026-12-22), quote requests, conversations and quotes, local only |
 | 6 | Hardening and browser tests complete (2026-12-22), local only. Open launch items are listed in `docs/SECURITY.md` |
+| 7 | Complete (2026-12-23), search engine basics |
+| 8 | Complete (2026-12-23), claim links, approval date and old addresses |
+| 12 | Complete (2026-12-23), admin workspace, built before 9 to 11 |
 
-Next: the owner's decisions in `docs/SECURITY.md`, then staging, which is not started; see `docs/STAGING.md`. Technical choices are recorded in `docs/DECISIONS.md`.
+Phases 7, 8 and 12 were published to the public demo site on 2026-12-23. Next: Phase 9. The owner's newer brief is `docs/BLUEPRINT.md`; `docs/GAP_ANALYSIS.md` compares it with the project and holds the order of phases 9 to 15. Before launch: the owner's decisions in `docs/SECURITY.md`, then staging, which is not started; see `docs/STAGING.md`. Technical choices are recorded in `docs/DECISIONS.md`.
 
 Build in small phases. Do not ask Claude to generate the whole marketplace in one prompt. Keep every phase local and reviewable.
 
@@ -124,6 +127,21 @@ Build RFQ form and separate buyer and supplier dashboards on top of `src/feature
 Add unit/component and Playwright flows for browse, auth, supplier submission/approval, listing publication, RFQ, and permission denial. Add validation, rate limiting strategy, accessibility review, SEO, error boundaries, logs, backup/export notes, privacy/terms draft placeholders for human/legal review, and production environment guide. Do not deploy until the user explicitly asks.
 
 **Accept when:** lint, typecheck, tests, and production build pass; documented local setup works from a clean checkout; secrets and private data checks pass.
+
+## Phase 7 — Search engine basics
+From section 10 of `docs/BLUEPRINT.md`, without a database change: titles, descriptions, canonical links and sharing previews, `sitemap.xml`, `robots.txt`, breadcrumbs, links to subcategories, structured data, and rules for what is indexed.
+
+**Accept when:** representative pages have their own title, description, heading and canonical link; the sitemap holds only eligible public addresses; searches and filters are not indexed; structured data matches the page.
+
+## Phase 8 — Claim links, approval date and old addresses
+An admin invites the owner of a company that has none, with a single-use link. Supplier profiles show when the company was approved. A changed address of a listing, category or company redirects to the present one.
+
+**Accept when:** only the invited, confirmed address can claim, once, and the company keeps its id, listings, requests and date; the link is stored only as a hash and appears in no log; redirects never reveal a page that is not public.
+
+## Phase 12 — Admin workspace
+Built before phases 9 to 11 at the owner's request. A sidebar and phone menu, an overview with real figures, what is waiting and recent activity, search and filters on every list, each company's listings and quote requests on its page, and a read-only page of accounts.
+
+**Accept when:** every figure is counted from the database; lists can be searched and filtered; only an administrator with a code can search people; the pages work on a phone and with a keyboard.
 
 ## Instructions for Claude Code sessions
 - Start each phase by inspecting the current project and restating scope. Do not overwrite existing work.

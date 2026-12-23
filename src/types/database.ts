@@ -426,6 +426,7 @@ export type Database = {
       };
       organizations: {
         Row: {
+          approved_at: string | null;
           city: string | null;
           country_code: string;
           created_at: string;
@@ -440,6 +441,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          approved_at?: string | null;
           city?: string | null;
           country_code?: string;
           created_at?: string;
@@ -453,6 +455,7 @@ export type Database = {
           updated_at?: string;
         };
         Update: {
+          approved_at?: string | null;
           city?: string | null;
           country_code?: string;
           created_at?: string;
@@ -639,6 +642,38 @@ export type Database = {
     };
     Functions: {
       admin_access: { Args: Record<PropertyKey, never>; Returns: string };
+      admin_cancel_owner_invite: {
+        Args: { organization_id: string; reason: string };
+        Returns: undefined;
+      };
+      admin_find_people: {
+        Args: { page?: number; search?: string };
+        Returns: {
+          companies: Json;
+          company_name: string;
+          country_code: string;
+          email: string;
+          full_name: string;
+          is_administrator: boolean;
+          is_confirmed: boolean;
+          joined_at: string;
+          last_sign_in_at: string;
+          total: number;
+          user_id: string;
+        }[];
+      };
+      admin_invite_owner: {
+        Args: { email: string; organization_id: string; reason: string };
+        Returns: string;
+      };
+      admin_owner_invite: {
+        Args: { organization_id: string };
+        Returns: {
+          created_at: string;
+          email: string;
+          expires_at: string;
+        }[];
+      };
       admin_remove_member: {
         Args: { organization_id: string; reason: string; user_id: string };
         Returns: undefined;
@@ -704,6 +739,7 @@ export type Database = {
         };
         Returns: undefined;
       };
+      claim_company: { Args: { code: string }; Returns: string };
       company_people: {
         Args: { organization_id: string };
         Returns: {
@@ -713,6 +749,10 @@ export type Database = {
           member_role: Database["public"]["Enums"]["member_role"];
           user_id: string;
         }[];
+      };
+      current_slug: {
+        Args: { entity: string; old_slug: string };
+        Returns: string;
       };
       current_user_is_admin: {
         Args: Record<PropertyKey, never>;

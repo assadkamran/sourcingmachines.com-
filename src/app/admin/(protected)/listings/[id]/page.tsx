@@ -75,7 +75,10 @@ export default async function AdminListingPage({
 
   return (
     <>
-      <PageHeading title={listing.title}>
+      <PageHeading
+        title={listing.title}
+        parent={{ href: "/admin/listings", label: "Listings" }}
+      >
         <span className="flex flex-wrap items-center gap-4">
           {listing.status === "approved" && owner.status === "approved" && (
             <Link href={`/machines/${listing.slug}`} className={linkStyles}>
@@ -85,7 +88,7 @@ export default async function AdminListingPage({
           <Status value={listing.status} />
         </span>
       </PageHeading>
-      <div className="grid items-start gap-6 lg:grid-cols-[1.6fr_1fr]">
+      <div className="grid items-start gap-6 xl:grid-cols-[1.6fr_1fr]">
         <div className="grid gap-6">
           <Panel title="Details">
             <ActionForm

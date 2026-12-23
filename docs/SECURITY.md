@@ -17,6 +17,7 @@ What protects the site now, what is still open, and which points need the owner.
 | Buyer details | A supplier sees name, company and country. The email address is not returned by any page, function or notification a supplier can reach. |
 | Notifications | The queue holds account ids, no addresses or text. Rights are checked again when an email is sent. Emails leave out prices, messages, reasons and the admin's name. |
 | Return after sign-in | Only fixed paths of this site, checked again each time. |
+| Claim links | One per company without an owner, 14 days, single use. They need the invited, confirmed email address as well. Only a hash is stored, and the code sits after the `#`, which browsers do not send, so it is in no server log. |
 | Audit log | Nobody can edit or delete entries through the site or API. A trigger also stops the database owner until it is switched off on purpose. The browser tests do that for their own records only. |
 | Browser | No framing, no content sniffing, forms post only to this site. |
 

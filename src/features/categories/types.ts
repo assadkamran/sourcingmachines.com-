@@ -5,6 +5,6 @@ export type Category = {
   name: string;
   shortName: string;
   description: string;
-  subcategories: string[];
+  subcategories: { slug: string; name: string }[];
   image: { src: string; alt: string } | null;
 };

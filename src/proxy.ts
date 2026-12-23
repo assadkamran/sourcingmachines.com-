@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { isOutage } from "@/lib/auth/outage";
+import { isRefined } from "@/lib/seo";
 
 const publicTables: Record<string, string> = {
   machines: "listings",
@@ -8,14 +9,54 @@ const publicTables: Record<string, string> = {
   suppliers: "organizations",
 };
 
+const entities: Record<string, string> = {
+  machines: "listing",
+  categories: "category",
+  suppliers: "organization",
+};
+
+// An address that was changed leads to the present one. The database answers only
+// when that page is public.
+async function movedPage(request: NextRequest, section: string, slug: string) {
+  const query = new URLSearchParams({
+    entity: entities[section],
+    old_slug: slug,
+  });
+  const response = await fetch(
+    `${process.env.NEXT_PUBLIC_SUPABASE_URL}/rest/v1/rpc/current_slug?${query}`,
+    {
+      headers: { apikey: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY! },
+      cache: "no-store",
+      signal: AbortSignal.timeout(2000),
+    },
+  );
+  const current: unknown = response.ok ? await response.json() : null;
+  if (typeof current !== "string") return null;
+  const target = new URL(request.url);
+  target.pathname = target.pathname.replace(
+    `/${section}/${slug}`,
+    `/${section}/${current}`,
+  );
+  const moved = NextResponse.redirect(target, 301);
+  // Browsers keep a 301 for good otherwise, also after the address is changed back.
+  moved.headers.set("Cache-Control", "public, max-age=3600");
+  return moved;
+}
+
 // Pages start streaming with status 200 before the database answers, so a missing
 // or unpublished address gets its 404 here. If the check itself fails, the page
 // decides.
 async function publicPage(request: NextRequest) {
   const [, section = "", slug = ""] = request.nextUrl.pathname.split("/");
-  const missing = () =>
-    NextResponse.rewrite(new URL("/not-found", request.url), { status: 404 });
-  if (!/^[a-z0-9-]{1,120}$/.test(slug)) return missing();
+  const notFound = () => {
+    const page = new URL("/not-found", request.url);
+    // This is the server's own address, never the visitor's. Next.js takes it for
+    // another server when it listens on 127.0.0.1, and calls it. Behind an HTTPS proxy
+    // the address says https, which this server does not speak.
+    page.protocol = "http:";
+    return NextResponse.rewrite(page, { status: 404 });
+  };
+  if (!/^[a-z0-9-]{1,120}$/.test(slug)) return notFound();
   const visible =
     section === "categories" ? "is_active=is.true" : "status=eq.approved";
 
@@ -30,7 +71,8 @@ async function publicPage(request: NextRequest) {
         signal: AbortSignal.timeout(2000),
       },
     );
-    if (response.ok && (await response.json()).length === 0) return missing();
+    if (response.ok && (await response.json()).length === 0)
+      return (await movedPage(request, section, slug)) ?? notFound();
   } catch (error) {
     console.error("Public address check failed", error);
   }
@@ -39,10 +81,19 @@ async function publicPage(request: NextRequest) {
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  if (/^\/(machines|categories|suppliers)\//.test(pathname)) {
-    const response = await publicPage(request);
+  if (/^\/(machines|categories|suppliers)(\/|$)/.test(pathname)) {
+    const response =
+      pathname === "/machines"
+        ? NextResponse.next()
+        : await publicPage(request);
+    // Also in the page itself, but a header does not depend on how it is read.
+    if (isRefined(request.nextUrl.searchParams.keys()))
+      response.headers.set("X-Robots-Tag", "noindex, follow");
     // The quote form is on a public address but needs a fresh session.
-    if (response.status === 404 || !pathname.endsWith("/request-quote"))
+    if (
+      [301, 404].includes(response.status) ||
+      !pathname.endsWith("/request-quote")
+    )
       return response;
   }
   return sessionPage(request);
@@ -91,7 +142,8 @@ async function sessionPage(request: NextRequest) {
   const isOpen =
     pathname.startsWith("/auth/") ||
     pathname.startsWith("/machines/") ||
-    pathname === "/supplier/onboarding";
+    pathname === "/supplier/onboarding" ||
+    pathname === "/supplier/claim";
   // Every action checks the session itself. Redirecting its request here would lose
   // what the person typed.
   const isAction = request.headers.has("next-action");
@@ -113,6 +165,7 @@ export const config = {
     "/auth/:path*",
     "/buyer/:path*",
     "/supplier/:path*",
+    "/machines",
     "/machines/:slug/:rest*",
     "/categories/:slug/:rest*",
     "/suppliers/:slug/:rest*",

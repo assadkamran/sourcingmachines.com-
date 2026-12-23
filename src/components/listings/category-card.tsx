@@ -2,10 +2,10 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Category } from "@/features/categories/types";
 
-function formatSubcategories(subcategories: string[]): string {
+function formatSubcategories(subcategories: Category["subcategories"]): string {
   // Sentence case, but leave names such as AOI alone.
   return subcategories
-    .map((name, index) =>
+    .map(({ name }, index) =>
       index > 0 && /^[A-Z][a-z]/.test(name)
         ? name.charAt(0).toLowerCase() + name.slice(1)
         : name,

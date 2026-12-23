@@ -1,12 +1,14 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { buttonStyles } from "@/components/ui/button-styles";
 import { NoticePage } from "@/components/ui/notice-page";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "About",
-  description: "What SourcingMachines is being built to do.",
-};
+  description:
+    "SourcingMachines is being built to help international buyers find industrial machinery from suppliers in China and start a clear quote conversation.",
+  path: "/about",
+});
 
 export default function AboutPage() {
   return (
