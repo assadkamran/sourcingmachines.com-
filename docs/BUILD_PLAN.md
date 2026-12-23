@@ -21,9 +21,9 @@
 | 12 | Complete (2026-12-23), admin workspace, built before 9 to 11, then redesigned |
 | 13 | Complete (2026-12-23), analytics |
 | 14 | On hold (2026-12-23). Google requires that a product can be bought online |
-| Checkout | Stage 1 of 5 complete (2026-12-23), works only on the local copy with pretend payments. The code is on the public site, switched off. See `docs/CHECKOUT_PLAN.md` |
+| Checkout | Stages 1 and 2 of 5 built (2026-12-23), local copy only. Stage 2 waits for a Stripe test key to be tried for real. The code of stage 1 is on the public site, switched off. See `docs/CHECKOUT_PLAN.md` |
 
-Phases 7 to 13 and the product editor were published to the public demo site on 2026-12-23. Sign-up stays closed there until an email service is connected. Next: stage 2 of the checkout, or Phase 15. The owner's newer brief is `docs/BLUEPRINT.md`; `docs/GAP_ANALYSIS.md` compares it with the project and holds the order of phases 9 to 15. Before launch: the owner's decisions in `docs/SECURITY.md`, then staging, which is not started; see `docs/STAGING.md`. Technical choices are recorded in `docs/DECISIONS.md`.
+Phases 7 to 13 and the product editor were published to the public demo site on 2026-12-23. Sign-up stays closed there until an email service is connected. Next: try stage 2 with a Stripe test key, then stage 3 or Phase 15. The owner's newer brief is `docs/BLUEPRINT.md`; `docs/GAP_ANALYSIS.md` compares it with the project and holds the order of phases 9 to 15. Before launch: the owner's decisions in `docs/SECURITY.md`, then staging, which is not started; see `docs/STAGING.md`. Technical choices are recorded in `docs/DECISIONS.md`.
 
 Build in small phases. Do not ask Claude to generate the whole marketplace in one prompt. Keep every phase local and reviewable.
 

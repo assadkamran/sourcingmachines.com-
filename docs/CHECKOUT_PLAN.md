@@ -2,7 +2,18 @@
 
 Status: approved by the owner on 2026-12-23 with SourcingMachines as the seller. Stage 1 is built and works on the local copy only: its code is on the public site, switched off. Each later stage needs its own go-ahead.
 
-Turn it on with `pnpm payments:pretend on`, restart the app, then open a listing in admin and use its **Selling** tab.
+Stage 2 (approved 2026-12-23, Stripe because the business is registered in the UK) is built, local only. It was tried against Stripe's mock server. It still has to be tried with a real test account.
+
+**Pretend payments:** `pnpm payments pretend`, restart the app, then open a listing in admin and use its **Selling** tab.
+
+**Stripe's test cards:**
+
+1. Put the test key in `.env.local` as `STRIPE_SECRET_KEY=sk_test_...`.
+2. Run `pnpm payments stripe` and restart the app.
+3. Keep `pnpm payments listen` running. It brings Stripe's messages to this computer.
+4. Buy something with card 4242 4242 4242 4242, any later date and any code.
+
+`pnpm payments off` stops selling.
 
 ## Goal
 
@@ -52,7 +63,7 @@ Left out at first: a cart with several products, buyer protection or escrow, aut
 | Stage | Result | Needs |
 | --- | --- | --- |
 | 1 | Selling fields, orders and admin pages, with a pretend payment. Local only | Done |
-| 2 | The payment service's test mode, with test cards. Local only | A free test account and the choice of provider |
+| 2 | Stripe's test mode, with test cards. Local only | Built. A free test account is needed to try it |
 | 3 | Order emails, terms, returns and tax settings | Email service and checked texts |
 | 4 | Real payments on the live site for a few products | Everything above and a separate go-ahead |
 | 5 | Google Merchant Center feed for those products | Stage 4 working. Google decides what it shows |
@@ -63,13 +74,22 @@ The footer, the About page, the home page and the terms say that the site takes 
 
 ## How stage 1 works
 
-- **Two switches.** Buying needs `private.payment_settings` in the database and `PAYMENTS_PRETEND_SECRET` on the server. Both are off on the public site.
-- **A pretend payment** sends the same kind of signed message as a real service, through the same check. Stage 2 replaces `src/lib/payments/provider.ts` and the format check in `record_payment`.
-- **Stock** goes down when an order is paid. An unpaid order holds its part for 30 minutes.
+- **Two switches.** Buying needs `private.payment_settings` in the database and `PAYMENTS_PROVIDER` with its secret on the server. Both are off on the public site.
+- **A pretend payment** sends the same kind of signed message as a real service, through the same check.
+- **Stock** goes down when an order is paid. An unpaid order holds its part for 40 minutes.
 - **Money that arrives late, twice or in another amount** is never dropped. The order gets a note, and an administrator marks it as solved.
 - **Refunds** are for the full amount. The administrator's name and reason are written down before the payment service is asked.
 - **Suppliers** are not told about orders. You buy from them separately.
 - **Shipping** is one amount per piece for all countries. Buying needs an account.
+
+## How stage 2 works
+
+- **The card is typed on Stripe's page**, never here. Stripe gets the product name, amounts and order number. The delivery address is not sent.
+- **Coming back from Stripe proves nothing.** The order waits for Stripe's signed message.
+- **Only test payments.** A live key is refused by the script and the app, and a message about real money by the database.
+- **Cards only**, so an order is paid at once or not at all. Stripe has a highest amount for one payment, and banks often refuse large card payments. Expensive machines need a bank transfer: decide this before stage 4.
+- **Kept from each message:** the amounts and payment number, not the buyer's details in it.
+- **A refund** is asked in admin and shown when Stripe confirms it. A refund made in Stripe itself is noticed too. A partial one gives the order a note.
 
 ## Safety rules
 

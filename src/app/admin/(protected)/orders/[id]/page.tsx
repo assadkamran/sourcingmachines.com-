@@ -161,6 +161,12 @@ export default async function AdminOrderPage({
                 {order.listing_title}
               </Link>
             </dd>
+            {order.payment_ref && (
+              <>
+                <dt>Payment at Stripe</dt>
+                <dd>{order.payment_ref}</dd>
+              </>
+            )}
             <dt>Buy it from</dt>
             <dd>
               <Link

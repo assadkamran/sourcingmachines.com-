@@ -607,6 +607,7 @@ export type Database = {
           listing_title: string;
           organization_id: string;
           paid_at: string | null;
+          payment_ref: string | null;
           price: number;
           quantity: number;
           reference: string;
@@ -642,6 +643,7 @@ export type Database = {
           listing_title: string;
           organization_id: string;
           paid_at?: string | null;
+          payment_ref?: string | null;
           price: number;
           quantity: number;
           reference?: string;
@@ -676,6 +678,7 @@ export type Database = {
           listing_title?: string;
           organization_id?: string;
           paid_at?: string | null;
+          payment_ref?: string | null;
           price?: number;
           quantity?: number;
           reference?: string;

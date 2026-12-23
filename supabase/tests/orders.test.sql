@@ -144,5 +144,61 @@ select pg_temp.sign_in('d2');
 select throws_ok($$select public.start_order(pg_temp.product(), pg_temp.input())$$, '42501', null, 'a suspended product is not sold');
 select is_empty($$select 1 from public.listing_sales(array[pg_temp.product()])$$, 'or shown as for sale');
 
+-- Stripe, test mode
+reset role;
+update private.payment_settings set provider = 'stripe_test', secret = 'whsec_' || repeat('s', 40);
+create function pg_temp.stripe(kind text, item jsonb, extra jsonb default '{}', secret text default 'whsec_' || repeat('s', 40),
+  sent bigint default extract(epoch from now())::bigint) returns text language plpgsql as $$
+declare
+  message text := (jsonb_build_object('id', 'evt_' || gen_random_uuid(), 'type', kind, 'livemode', false,
+    'data', jsonb_build_object('object', item)) || extra)::text;
+begin
+  return public.record_payment(message, 't=' || sent || ',v1=' || repeat('0', 64) || ',v1='
+    || encode(extensions.hmac(sent || '.' || message, secret, 'sha256'), 'hex') || ',v0=x');
+end $$;
+create function pg_temp.session(order_id uuid, ref text, extra jsonb default '{}') returns jsonb language sql security definer as $$
+  select jsonb_build_object('payment_status', 'paid', 'amount_total', (total * 100)::bigint, 'currency', lower(currency),
+    'payment_intent', ref, 'metadata', jsonb_build_object('order_id', id), 'customer_details', '{"email":"private@probe.test"}'::jsonb)
+    || extra from public.orders where id = order_id
+$$;
+grant execute on function pg_temp.stripe(text, jsonb, jsonb, text, bigint), pg_temp.session(uuid, text, jsonb) to anon, authenticated;
+update public.listing_offers set stock = 5, is_active = true where listing_id = pg_temp.product();
+insert into public.orders (id, buyer_id, listing_id, organization_id, listing_title, quantity, price, shipping_cost, currency, delivery_time,
+  returns_policy, tax_note, ship_name, ship_address, ship_city, ship_country, ship_phone, request_key)
+select ('50000000-0000-4000-8000-00000000000' || n)::uuid, o.buyer_id, o.listing_id, o.organization_id, 'Stripe', 1, 1000.50, 99.55, 'EUR', 'x', 'x', 'x',
+  'x', 'x', 'x', 'DE', '12345', gen_random_uuid()
+from (select * from public.orders limit 1) o, generate_series(1, 2) n;
+create function pg_temp.first() returns uuid language sql as $$ select '50000000-0000-4000-8000-000000000001'::uuid $$;
+create function pg_temp.second() returns uuid language sql as $$ select '50000000-0000-4000-8000-000000000002'::uuid $$;
+grant execute on function pg_temp.first(), pg_temp.second() to anon, authenticated;
+
+select pg_temp.sign_out();
+select throws_ok($$select pg_temp.stripe('checkout.session.completed', pg_temp.session(pg_temp.first(), 'pi_1'), secret => repeat('x', 40))$$,
+  '42501', 'This payment message is not genuine', 'a forged Stripe message is refused');
+select throws_ok($$select pg_temp.stripe('checkout.session.completed', pg_temp.session(pg_temp.first(), 'pi_1'), sent => 1000)$$,
+  '42501', 'This payment message is too old', 'and an old one');
+select throws_ok($$select public.record_payment('{}', 'v1=' || encode(extensions.hmac('{}', 'whsec_' || repeat('s', 40), 'sha256'), 'hex'))$$,
+  '42501', 'This payment message is not genuine', 'and one without a time');
+select throws_ok($$select pg_temp.stripe('checkout.session.completed', pg_temp.session(pg_temp.first(), 'pi_1'), '{"livemode":true}')$$,
+  '42501', 'Only test payments are accepted', 'and real money');
+select is(pg_temp.stripe('checkout.session.completed', pg_temp.session(pg_temp.first(), 'pi_1', '{"payment_status":"unpaid"}')), 'ignored', 'a finished page without money pays nothing');
+select is(pg_temp.stripe('customer.created', '{"id":"cus_1"}'), 'ignored', 'other messages are ignored');
+select is(pg_temp.stripe('checkout.session.completed', pg_temp.session(pg_temp.second(), 'pi_9', '{"amount_total":110004}')), 'wrong_amount', 'one cent less is another amount');
+select is(pg_temp.of(pg_temp.second(), 'status'), 'awaiting_payment', 'and does not pay');
+select is(pg_temp.stripe('checkout.session.completed', pg_temp.session(pg_temp.first(), 'pi_1')), 'paid', 'a genuine Stripe message pays');
+select is(pg_temp.of(pg_temp.first(), 'payment_ref'), 'pi_1', 'and the payment is remembered');
+select is(pg_temp.stripe('checkout.session.async_payment_succeeded', pg_temp.session(pg_temp.first(), 'pi_1')), 'duplicate', 'the same payment in another message counts once');
+select is(pg_temp.of(pg_temp.first(), 'attention'), null, 'without a warning');
+select is(pg_temp.stripe('checkout.session.completed', pg_temp.session(pg_temp.first(), 'pi_2')), 'paid_twice', 'a second payment is noticed');
+select is(pg_temp.stripe('charge.refunded', '{"payment_intent":"pi_2","amount_refunded":110005,"currency":"eur"}'), 'unknown_order', 'its refund does not refund the order');
+select is(pg_temp.of(pg_temp.first(), 'status'), 'paid', 'which stays paid');
+select is(pg_temp.stripe('charge.refunded', '{"payment_intent":"pi_1","amount_refunded":5000,"currency":"eur"}'), 'wrong_amount', 'a part of the money is not a refund');
+select is(pg_temp.stripe('charge.refunded', '{"payment_intent":"pi_1","amount_refunded":110005,"currency":"eur"}'), 'refunded', 'all of it is');
+select is(pg_temp.of(pg_temp.first(), 'status'), 'refunded', 'and the order says so');
+select is(pg_temp.stripe('refund.failed', '{"payment_intent":"pi_1","amount":110005}'), 'refund_failed', 'a refund that fails later');
+select matches(pg_temp.of(pg_temp.first(), 'attention'), 'could not return', 'asks for attention');
+reset role;
+select is((select count(*)::integer from private.payment_events where payload::text like '%private@probe%'), 0, 'personal details in the messages are not kept');
+
 select * from finish();
 rollback;

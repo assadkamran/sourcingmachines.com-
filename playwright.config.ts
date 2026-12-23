@@ -3,7 +3,10 @@ import { defineConfig } from "@playwright/test";
 // Runs against the local database only. See tests/e2e/support/local.ts.
 export default defineConfig({
   testDir: "tests/e2e",
-  globalSetup: "./tests/e2e/support/setup.ts",
+  globalSetup: [
+    "./tests/e2e/support/setup.ts",
+    "./tests/e2e/support/payments.ts",
+  ],
   globalTeardown: "./tests/e2e/support/setup.ts",
   fullyParallel: true,
   workers: 4,

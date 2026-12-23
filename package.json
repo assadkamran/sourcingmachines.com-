@@ -14,7 +14,7 @@
     "mail:local": "node scripts/send-local-mail.mjs",
     "admin:grant": "bash scripts/grant-admin.sh",
     "admin:reset-code": "bash scripts/reset-admin-code.sh",
-    "payments:pretend": "bash scripts/pretend-payments.sh",
+    "payments": "bash scripts/payments.sh",
     "db:backup": "bash scripts/backup-local.sh",
     "db:backup:check": "bash scripts/check-backup.sh",
     "db:restore": "bash scripts/restore-local.sh",

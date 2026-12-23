@@ -4,7 +4,7 @@ import { company, listing, order, person, sell, sql } from "./support/local";
 
 const SECRET = process.env.PAYMENTS_PRETEND_SECRET;
 test.beforeAll(() => {
-  if (!SECRET) throw new Error("First run: pnpm payments:pretend on");
+  if (!SECRET) throw new Error("First run: pnpm payments pretend");
 });
 
 test("an administrator sells a product, and a buyer pays for it", async ({

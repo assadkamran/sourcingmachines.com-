@@ -6,7 +6,7 @@ import { linkStyles, PageHeading, Panel } from "@/components/ui/panels";
 import { cancelOwnOrder, pretendPayment } from "@/features/orders/actions";
 import { findOwnOrder } from "@/features/orders/queries";
 import { requireUser } from "@/lib/auth/session";
-import { isSelling } from "@/lib/payments/provider";
+import { paymentMode } from "@/lib/payments/provider";
 import { formatMoney } from "@/lib/utils/format-listing";
 
 export const metadata = { title: "Pay" };
@@ -18,7 +18,7 @@ export default async function PretendPaymentPage({
   const { id } = await params;
   const { supabase, user } = await requireUser("/buyer/orders");
   const order = await findOwnOrder(supabase, user.id, id);
-  if (!order || !isSelling()) notFound();
+  if (!order || paymentMode() !== "pretend") notFound();
   if (order.status !== "awaiting_payment")
     redirect(`/buyer/orders/${order.id}`);
   const until = new Intl.DateTimeFormat("en-GB", {

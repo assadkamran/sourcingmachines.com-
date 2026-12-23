@@ -2,22 +2,22 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ActionForm } from "@/components/forms/action-form";
 import { MarkRead } from "@/components/notifications/read";
+import { PaymentWait } from "@/components/orders/payment-wait";
 import {
   OrderFacts,
   PretendNotice,
   ShippingAddress,
 } from "@/components/orders/order-facts";
-import { buttonStyles } from "@/components/ui/button-styles";
 import { linkStyles, PageHeading, Panel, Status } from "@/components/ui/panels";
-import { cancelOwnOrder } from "@/features/orders/actions";
+import { cancelOwnOrder, payOrder } from "@/features/orders/actions";
 import { findOwnOrder } from "@/features/orders/queries";
 import { requireUser } from "@/lib/auth/session";
-import { isSelling, paymentPage } from "@/lib/payments/provider";
+import { isSelling } from "@/lib/payments/provider";
 
 export const metadata = { title: "Order" };
 
 const explanations = {
-  awaiting_payment: "Not paid yet. The product is held for you for 30 minutes.",
+  awaiting_payment: "Not paid yet. The product is held for you for 40 minutes.",
   paid: "Payment received. We will prepare your order.",
   preparing: "We are preparing your order.",
   shipped: "Your order is on its way.",
@@ -34,11 +34,15 @@ const cancellations: Record<string, string> = {
 
 export default async function BuyerOrderPage({
   params,
+  searchParams,
 }: PageProps<"/buyer/orders/[id]">) {
   const { supabase, user } = await requireUser("/buyer/orders");
   const order = await findOwnOrder(supabase, user.id, (await params).id);
   if (!order) notFound();
   const { status } = order;
+  // Back from the payment page. The address proves nothing, so this only waits.
+  const isWaiting =
+    status === "awaiting_payment" && (await searchParams).paid === "1";
   return (
     <>
       <MarkRead record={order.id} side="buyer" />
@@ -50,23 +54,27 @@ export default async function BuyerOrderPage({
       <div className="grid max-w-3xl gap-6">
         <PretendNotice />
         <p role="status" className="text-lg">
-          {status === "cancelled"
-            ? cancellations[order.cancelled_by ?? ""]
-            : order.refund_requested_at && status !== "refunded"
-              ? "A refund was started for this order."
-              : explanations[status]}
+          {isWaiting
+            ? "Thank you. We are waiting for the payment service to confirm your payment. This page updates by itself."
+            : status === "cancelled"
+              ? cancellations[order.cancelled_by ?? ""]
+              : order.refund_requested_at && status !== "refunded"
+                ? "A refund was started for this order."
+                : explanations[status]}
         </p>
-        {status === "awaiting_payment" && (
+        {isWaiting && <PaymentWait />}
+        {status === "awaiting_payment" && !isWaiting && (
           <div className="flex flex-wrap items-start gap-4">
             {isSelling() && (
-              <Link
-                href={paymentPage(order.id)}
-                className={buttonStyles("machine")}
-              >
-                Pay now
-              </Link>
+              <ActionForm
+                key="pay"
+                action={payOrder.bind(null, order.id)}
+                submitLabel="Pay now"
+                pendingLabel="Opening the payment page"
+              />
             )}
             <ActionForm
+              key="cancel"
               action={cancelOwnOrder.bind(null, order.id)}
               submitLabel="Cancel order"
               variant="outline"

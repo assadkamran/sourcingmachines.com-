@@ -6,6 +6,7 @@ import { buttonStyles } from "@/components/ui/button-styles";
 import { linkStyles, PageHeading, Panel } from "@/components/ui/panels";
 import { getListingBySlug } from "@/features/listings/queries";
 import { startOrder } from "@/features/orders/actions";
+import { paymentMode } from "@/lib/payments/provider";
 import { getMemberships, requireUser } from "@/lib/auth/session";
 import { countries } from "@/lib/utils/countries";
 
@@ -34,7 +35,7 @@ export default async function CheckoutPage({
     : companies.some((company) => company.slug === listing.supplierSlug)
       ? "This is a product of your own company, so you cannot buy it."
       : !offer.isAvailable
-        ? "This product is sold out, or someone is paying for the last one. Try again in half an hour, or ask for a quote."
+        ? "This product is sold out, or someone is paying for the last one. Try again in 40 minutes, or ask for a quote."
         : null;
   if (!offer || problem)
     return (
@@ -56,6 +57,12 @@ export default async function CheckoutPage({
       <PageHeading title={`Buy: ${listing.title}`} />
       <div className="grid max-w-3xl gap-6">
         <PretendNotice />
+        {paymentMode() === "stripe" && (
+          <p>
+            On the payment page, use the test card 4242 4242 4242 4242 with any
+            later date and any code. Do not use a real card.
+          </p>
+        )}
         <p>
           <Link href={`/machines/${listing.slug}`} className={linkStyles}>
             Back to the product
@@ -63,7 +70,7 @@ export default async function CheckoutPage({
         </p>
         <Panel
           title="Your order"
-          intro="SourcingMachines sells this product to you. After this step it is held for you for 30 minutes while you pay."
+          intro="SourcingMachines sells this product to you. After this step it is held for you for 40 minutes while you pay."
         >
           <OrderForm
             action={startOrder.bind(null, listing.id)}

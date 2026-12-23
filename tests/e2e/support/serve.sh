@@ -5,6 +5,8 @@ cd "$(dirname "$0")/../../.."
 set -a
 . ./.env.local
 set +a
+# The tests never talk to Stripe. See support/payments.ts for the database side.
+export PAYMENTS_PROVIDER=pretend STRIPE_SECRET_KEY=
 export ADMIN_ENABLED=true HOSTNAME=127.0.0.1
 pnpm build
 for name in normal no-database; do
