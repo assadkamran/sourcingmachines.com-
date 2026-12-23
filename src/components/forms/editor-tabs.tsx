@@ -20,11 +20,14 @@ export function EditorTabs({
   label,
   tabs,
   initial,
+  isWide = false,
   children,
 }: {
   label: string;
   tabs: EditorTab[];
   initial?: string;
+  // Spreads the tabs over the full width.
+  isWide?: boolean;
   children: React.ReactNode;
 }) {
   const first = tabs[0]!.value;
@@ -64,7 +67,7 @@ export function EditorTabs({
       <div
         role="tablist"
         aria-label={label}
-        className="flex gap-x-6 overflow-x-auto border-b border-line lg:flex-wrap"
+        className={`flex gap-x-6 overflow-x-auto border-b border-line ${isWide ? "text-lg md:*:flex-1 md:*:justify-center" : "lg:flex-wrap"}`}
         onKeyDown={(event) => {
           const index = tabs.findIndex(({ value }) => value === current);
           const target = {

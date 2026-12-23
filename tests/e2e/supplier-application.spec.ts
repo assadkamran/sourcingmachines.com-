@@ -265,6 +265,7 @@ test("a buyer saves, follows and asks a supplier for a quote", async ({
 
   // From the product, signed out, and back again after sign-in.
   await page.goto(`/machines/${machine.slug}`);
+  await page.getByRole("tab", { name: "Supplier information" }).click();
   await page.getByRole("link", { name: "View supplier profile" }).click();
   await page.waitForURL(`**${path}`);
   await page.getByRole("link", { name: "Favorite supplier" }).click();

@@ -250,6 +250,22 @@ export function slugify(text: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
+// Addresses to try for a new product, best first. Several suppliers may sell the same
+// machine, so the supplier's name comes next, and a code when that is taken too.
+export function listingAddresses(title: string, supplier: string): string[] {
+  const cut = (text: string, length: number) =>
+    slugify(text).slice(0, length).replace(/-+$/, "");
+  // A title in Chinese characters leaves nothing to build an address from.
+  const code = `${cut(title, 70) || "machine"}-${crypto.randomUUID().slice(0, 6)}`;
+  const base = cut(title, 80);
+  const name = cut(supplier, 30);
+  return [
+    ...(base ? [base] : []),
+    ...(base && name ? [`${cut(title, 49)}-${name}`] : []),
+    code,
+  ];
+}
+
 // The browser's file type is only a claim, so look at the first bytes.
 export function imageTypeOf(
   bytes: Uint8Array,

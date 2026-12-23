@@ -25,6 +25,7 @@ import {
   ownerInviteSchema,
   reasonSchema,
   rfqStatuses,
+  listingAddresses,
   slugify,
 } from "@/lib/validation/admin";
 import { seoSchema } from "@/lib/validation/article";
@@ -58,19 +59,32 @@ export async function createListing(
   if (!input.success) return invalid(input.error);
   if (!seo.success) return invalid(seo.error);
 
-  const slug = input.data.slug || slugify(input.data.title);
-  if (!slug)
-    return { errors: ["Enter a web address using letters or numbers"] };
-  const { data, error } = await supabase
-    .from("listings")
-    .insert({
-      ...input.data,
-      ...seo.data,
-      slug,
-      organization_id: owner.data,
-    })
-    .select("id")
+  const { data: supplier, error: supplierError } = await supabase
+    .from("organizations")
+    .select("name")
+    .eq("id", owner.data)
     .single();
+  if (supplierError) return failed(supplierError);
+
+  const insert = (slug: string) =>
+    supabase
+      .from("listings")
+      .insert({
+        ...input.data,
+        ...seo.data,
+        slug,
+        organization_id: owner.data,
+      })
+      .select("id")
+      .single();
+  // An address the administrator typed is used as it is, or refused when it is taken.
+  const [first, ...others] = input.data.slug
+    ? [input.data.slug]
+    : listingAddresses(input.data.title, supplier.name);
+  let result = await insert(first!);
+  for (const address of others)
+    if (result.error?.code === "23505") result = await insert(address);
+  const { data, error } = result;
   if (error) return failed(error);
   revalidatePath("/admin", "layout");
   redirect(`/admin/listings/${data.id}`);

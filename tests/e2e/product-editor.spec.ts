@@ -82,10 +82,16 @@ test("an administrator pastes features and an HTML table, and buyers see both", 
   ]);
 
   await page.goto(`/machines/${machine.slug}`);
+  const details = page.getByRole("tablist", { name: "Product details" });
+  const open = (name: string) =>
+    details.getByRole("tab", { name, exact: true }).click();
+  await open("Specifications");
   const optics = page.getByRole("table", { name: "Optics" });
   await expect(optics.getByRole("row", { name: /Camera/ })).toContainText(
     "12-megapixel camera",
   );
+  await open("Features");
+  await expect(optics).toBeHidden();
   await expect(
     page.getByRole("listitem").filter({ hasText: /^Line balancing$/ }),
   ).toBeVisible();
@@ -93,6 +99,19 @@ test("an administrator pastes features and an HTML table, and buyers see both", 
     page
       .getByRole("listitem")
       .filter({ hasText: /^Advanced Inspection\. Finds lifted leads\.$/ }),
+  ).toBeVisible();
+  await open("Shipping");
+  await expect(
+    page.getByText("The supplier gives the shipping cost"),
+  ).toBeVisible();
+  await open("Supplier information");
+  await expect(
+    page.getByRole("link", { name: "View supplier profile" }),
+  ).toBeVisible();
+  // The address remembers the tab.
+  await page.reload();
+  await expect(
+    page.getByRole("link", { name: "View supplier profile" }),
   ).toBeVisible();
   expect(await page.evaluate(() => "hacked" in window)).toBe(false);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
@@ -135,4 +154,57 @@ test("the editor tabs work by keyboard and open the tab with a missing field", a
       ),
     )
     .toBe("Tabbed again:2");
+});
+
+test("the same product of several suppliers gets its own readable address", async ({
+  page,
+  browser,
+}) => {
+  const [admin, seller] = await Promise.all([
+    person("twins", { admin: "with code" }),
+    person("twinseller", { name: "Tom Twin", country: "CN" }),
+  ]);
+  const first = listing(company("One", []).id, "Twin");
+  const second = company("Two", []);
+  const third = company("Three", [seller]);
+  await admin.signIn(page.context());
+  const shop = await (await browser.newContext()).newPage();
+  await seller.signIn(shop.context());
+
+  // Saves a product with the title of the first one and returns its address.
+  const add = async (target: typeof page, path: string, address?: string) => {
+    await target.goto(path);
+    await target.locator("[name=title]:visible").fill(first.title);
+    await target
+      .locator("[name=category_id]:visible")
+      .selectOption({ index: 1 });
+    await target.locator("[name=condition]:visible").selectOption("new");
+    await target
+      .locator("[name=description]:visible")
+      .fill("The same machine.");
+    if (address) {
+      await target.getByRole("tab", { name: "Links & search" }).click();
+      await target.locator("[name=slug]:visible").fill(address);
+    }
+    await target.getByRole("button", { name: "Save draft" }).click();
+    if (address) return "";
+    await target.waitForURL(/\/listings\/[0-9a-f-]{36}$/);
+    return sql(
+      `select slug from public.listings where id = '${target.url().split("/").pop()}'`,
+    );
+  };
+  const form = `/admin/listings/new?supplier=${second.id}`;
+  const start = (name: string) =>
+    `${first.slug}-${name.toLowerCase().replace(/ /g, "-").slice(0, 30)}`;
+  expect(await add(page, form)).toBe(start(second.name));
+  expect(await add(shop, "/supplier/listings/new")).toBe(start(third.name));
+  // Again from the same supplier: the last resort is a code.
+  expect(await add(page, form)).toMatch(
+    new RegExp(`^${first.slug}-[0-9a-f]{6}$`),
+  );
+  // An address the administrator typed is never changed silently.
+  await add(page, form, first.slug);
+  await expect(
+    page.getByText("This web address is already in use"),
+  ).toBeVisible();
 });

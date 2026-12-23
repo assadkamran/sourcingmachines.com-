@@ -4,7 +4,6 @@ import { buttonStyles } from "@/components/ui/button-styles";
 import type { Listing } from "@/features/listings/types";
 import {
   formatCondition,
-  formatLocation,
   formatMake,
   formatMoney,
   formatPrice,
@@ -21,12 +20,6 @@ export function ListingCard({
   headingLevel: Heading = "h3",
   showAction = true,
 }: ListingCardProps) {
-  const details = [
-    { label: "Condition", value: formatCondition(listing.condition) },
-    { label: "Location", value: formatLocation(listing.location) },
-    ...listing.specifications.slice(0, 3),
-  ];
-
   return (
     <article className="flex h-full flex-col overflow-hidden rounded-plate border border-line bg-white">
       <div className="relative aspect-[4/3] bg-drawing">
@@ -49,13 +42,10 @@ export function ListingCard({
         </Heading>
         <p className="mt-1 text-ink-soft">{formatMake(listing)}</p>
 
-        <dl className="mt-4 divide-y divide-line border-y border-line text-[0.9375rem]">
-          {details.map(({ label, value }, index) => (
-            <div key={index} className="flex justify-between gap-4 py-2">
-              <dt className="shrink-0 text-ink-soft">{label}</dt>
-              <dd className="text-right font-medium">{value}</dd>
-            </div>
-          ))}
+        {/* Location and specifications are on the product's own page. */}
+        <dl className="mt-4 flex justify-between gap-4 border-y border-line py-2 text-[0.9375rem]">
+          <dt className="text-ink-soft">Condition</dt>
+          <dd className="font-medium">{formatCondition(listing.condition)}</dd>
         </dl>
 
         <div className="mt-auto pt-5">

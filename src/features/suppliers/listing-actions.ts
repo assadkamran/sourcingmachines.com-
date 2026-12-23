@@ -11,7 +11,11 @@ import {
   notSaved,
 } from "@/lib/actions/result";
 import { getMemberships, requireUser } from "@/lib/auth/session";
-import { idSchema, listingSchema, slugify } from "@/lib/validation/admin";
+import {
+  idSchema,
+  listingAddresses,
+  listingSchema,
+} from "@/lib/validation/admin";
 
 // Owners and members of an approved company manage its listings. Each action checks
 // that, then the database checks it again. Publishing is not possible here: the
@@ -65,18 +69,16 @@ export async function createOwnListing(
   const input = parseListing(form);
   if (!input.success) return invalid(input.error);
 
-  // A title in Chinese characters leaves nothing to build an address from.
-  const base = slugify(input.data.title).slice(0, 70).replace(/-+$/, "");
-  const withCode = () =>
-    `${base || "machine"}-${crypto.randomUUID().slice(0, 6)}`;
   const insert = (slug: string) =>
     supabase
       .from("listings")
       .insert({ ...input.data, slug, organization_id: company.id })
       .select("id")
       .single();
-  let result = await insert(base || withCode());
-  if (result.error?.code === "23505") result = await insert(withCode());
+  const [first, ...others] = listingAddresses(input.data.title, company.name);
+  let result = await insert(first!);
+  for (const address of others)
+    if (result.error?.code === "23505") result = await insert(address);
   if (result.error) return failed(result.error);
   revalidatePath("/", "layout");
   redirect(`/supplier/listings/${result.data.id}`);

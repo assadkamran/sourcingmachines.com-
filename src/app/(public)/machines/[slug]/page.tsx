@@ -3,10 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ListingCard } from "@/components/listings/listing-card";
 import { ListingPicture } from "@/components/listings/listing-picture";
-import {
-  FeatureList,
-  SpecificationTables,
-} from "@/components/listings/product-details";
+import { ProductTabs } from "@/components/listings/product-tabs";
 import { BuyBox } from "@/components/orders/buy-box";
 import { Breadcrumbs } from "@/components/navigation/breadcrumbs";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -16,6 +13,7 @@ import {
   getListingBySlug,
   getRelatedListings,
 } from "@/features/listings/queries";
+import { getSupplierBySlug } from "@/features/organizations/queries";
 import { absoluteUrl, pageMetadata } from "@/lib/seo";
 import {
   formatCondition,
@@ -50,14 +48,16 @@ const schemaConditions = {
 
 export default async function ListingPage({
   params,
+  searchParams,
 }: PageProps<"/machines/[slug]">) {
   const { slug } = await params;
   const listing = await getListingBySlug(slug);
   if (!listing) notFound();
 
-  const [categories, related] = await Promise.all([
+  const [categories, related, supplier] = await Promise.all([
     getAllCategories(),
     getRelatedListings(listing),
+    getSupplierBySlug(listing.supplierSlug),
   ]);
   const category = categories.find(({ id }) => id === listing.categoryId);
   const parent = categories.find(({ id }) => id === category?.parentId);
@@ -173,20 +173,7 @@ export default async function ListingPage({
             >
               {listing.supplierName}
             </Link>
-            .{" "}
-            <Link
-              href={`/suppliers/${listing.supplierSlug}`}
-              className="underline decoration-line underline-offset-2 hover:decoration-ink"
-            >
-              View supplier profile
-            </Link>
           </p>
-          {listing.warranty && (
-            <p className="mt-3 max-w-[56ch] break-words whitespace-pre-line">
-              <strong className="font-semibold">Warranty:</strong>{" "}
-              {listing.warranty}
-            </p>
-          )}
           {listing.videoUrl && (
             <p className="mt-3">
               <a
@@ -217,30 +204,16 @@ export default async function ListingPage({
         </div>
       </div>
 
-      {listing.features.length > 0 && (
-        <section className="page-width pb-12 lg:pb-16">
-          <h2 className="mb-4 text-2xl font-bold tracking-tight">Features</h2>
-          <FeatureList features={listing.features} />
-        </section>
-      )}
-
-      {listing.specifications.length > 0 && (
-        <section className="bg-shop">
-          <div className="page-width py-12 lg:py-16">
-            <h2 className="text-2xl font-bold tracking-tight">
-              Specifications
-            </h2>
-            <p className="mt-2 max-w-[56ch] text-ink-soft">
-              {listing.isDemo
-                ? "These figures are part of the fictional demo listing. A real listing would show only what the supplier provided."
-                : "Provided by the supplier. Confirm the details that matter to you before ordering."}
-            </p>
-            <div className="mt-6">
-              <SpecificationTables items={listing.specifications} />
-            </div>
-          </div>
-        </section>
-      )}
+      <section
+        aria-label="Product details"
+        className="page-width pb-12 lg:pb-16"
+      >
+        <ProductTabs
+          listing={listing}
+          supplier={supplier}
+          initial={String((await searchParams).tab)}
+        />
+      </section>
 
       {related.length > 0 && (
         <section className="page-width py-12 lg:py-16">
