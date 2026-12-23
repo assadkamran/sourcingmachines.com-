@@ -5,6 +5,15 @@ export type ActionState = {
   success?: string;
   // Shown once, to copy. It is not stored anywhere in readable form.
   link?: string;
+  // Nothing was saved yet. The person can go on with a second button, which sends
+  // the name and value along with the same fields.
+  warning?: {
+    message: string;
+    links: { href: string; label: string; note: string }[];
+    confirmLabel: string;
+    name: string;
+    value: string;
+  };
 };
 
 export type FormAction = (

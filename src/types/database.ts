@@ -1575,6 +1575,20 @@ export type Database = {
           new_status: string;
         }[];
       };
+      same_products: {
+        Args: {
+          condition: Database["public"]["Enums"]["listing_condition"];
+          manufacturer: string;
+          model: string;
+          organization: string;
+          title: string;
+        };
+        Returns: {
+          id: string;
+          status: Database["public"]["Enums"]["listing_status"];
+          title: string;
+        }[];
+      };
       save_company: {
         Args: { input: Json; organization_id: string };
         Returns: string;

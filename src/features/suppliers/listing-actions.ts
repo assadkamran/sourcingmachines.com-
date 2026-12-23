@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { addImage, removeImage, updateImage } from "@/features/listings/manage";
+import { warnSameProduct } from "@/features/listings/same-product";
 import {
   type ActionState,
   failed,
@@ -68,6 +69,15 @@ export async function createOwnListing(
   if (!company) return refused;
   const input = parseListing(form);
   if (!input.success) return invalid(input.error);
+  const warning = await warnSameProduct(supabase, {
+    organizationId: company.id,
+    product: input.data,
+    form,
+    message:
+      "You already have this product. Nothing was saved. Open it to change it, or save this one anyway if it is another machine.",
+    path: "/supplier/listings",
+  });
+  if (warning) return warning;
 
   const insert = (slug: string) =>
     supabase

@@ -264,3 +264,12 @@ The site uses Archivo, stored in `src/app/fonts` under the SIL Open Font License
 - **Linked from the footer and from each supplier's breadcrumb,** not from the main menu.
 - **Search engines** get it, also in the sitemap, once there is a company that is not fictional.
 - **Not built:** search and filters for suppliers.
+
+## Same-product warning (2026-12-23)
+
+- **A warning, not a rule.** A supplier can own two of the same used machine, so "Save anyway" stays possible and the database has no unique rule.
+- **The same product** means the same title, or the same manufacturer, model and condition. Capitals, spaces and punctuation are ignored. Archived products do not count.
+- **Only within one company.** Other suppliers may list the same machine and get no message about it. Row level security keeps their unpublished products out of the answer.
+- **"Save anyway" covers the products that were shown.** If the title is changed to match another one, the warning comes again. The Enter key does not skip it.
+- **Only when a product is added.** Changing an existing one gives no warning.
+- **If the check fails,** the product is saved without it.

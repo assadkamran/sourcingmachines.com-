@@ -99,6 +99,30 @@ export function ActionForm({
           </ul>
         </div>
       )}
+      {state.warning && !isPending && (
+        <div
+          role="alert"
+          className="rounded-sm border-l-4 border-signal bg-amber-50 px-4 py-3 text-ink"
+        >
+          <p className="font-semibold">{state.warning.message}</p>
+          <ul className="mt-2 grid gap-1">
+            {state.warning.links.map(({ href, label, note }) => (
+              <li key={href} className="break-words">
+                {/* A new tab, because the form is not saved. */}
+                <a
+                  href={href}
+                  target="_blank"
+                  className="font-semibold underline underline-offset-2"
+                >
+                  {label}
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </a>{" "}
+                ({note})
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       <p role="status" className="font-medium text-machine empty:hidden">
         {isPending ? pendingLabel : state.success}
       </p>
@@ -121,6 +145,17 @@ export function ActionForm({
         >
           {submitLabel}
         </button>
+        {/* After the usual button: the Enter key presses the first one. */}
+        {state.warning && !isPending && (
+          <button
+            type="submit"
+            name={state.warning.name}
+            value={state.warning.value}
+            className={buttonStyles("outline")}
+          >
+            {state.warning.confirmLabel}
+          </button>
+        )}
         {submitAlsoLabel && (
           <button
             type="submit"

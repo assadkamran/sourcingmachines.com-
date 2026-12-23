@@ -182,12 +182,13 @@ test("the same product of several suppliers gets its own readable address", asyn
     await target
       .locator("[name=description]:visible")
       .fill("The same machine.");
-    if (address) {
+    // With an address, or an empty one: the caller looks at what happens.
+    if (address !== undefined) {
       await target.getByRole("tab", { name: "Links & search" }).click();
       await target.locator("[name=slug]:visible").fill(address);
     }
     await target.getByRole("button", { name: "Save draft" }).click();
-    if (address) return "";
+    if (address !== undefined) return "";
     await target.waitForURL(/\/listings\/[0-9a-f-]{36}$/);
     return sql(
       `select slug from public.listings where id = '${target.url().split("/").pop()}'`,
@@ -199,11 +200,17 @@ test("the same product of several suppliers gets its own readable address", asyn
   expect(await add(page, form)).toBe(start(second.name));
   expect(await add(shop, "/supplier/listings/new")).toBe(start(third.name));
   // Again from the same supplier: the last resort is a code.
-  expect(await add(page, form)).toMatch(
-    new RegExp(`^${first.slug}-[0-9a-f]{6}$`),
-  );
+  await add(page, form, "");
+  await page.getByRole("button", { name: "Save anyway" }).click();
+  await page.waitForURL(/\/listings\/[0-9a-f-]{36}$/);
+  expect(
+    sql(
+      `select slug from public.listings where id = '${page.url().split("/").pop()}'`,
+    ),
+  ).toMatch(new RegExp(`^${first.slug}-[0-9a-f]{6}$`));
   // An address the administrator typed is never changed silently.
   await add(page, form, first.slug);
+  await page.getByRole("button", { name: "Save anyway" }).click();
   await expect(
     page.getByText("This web address is already in use"),
   ).toBeVisible();

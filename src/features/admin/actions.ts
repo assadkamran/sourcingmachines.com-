@@ -11,6 +11,7 @@ import {
   notSaved,
 } from "@/lib/actions/result";
 import { addImage, removeImage, updateImage } from "@/features/listings/manage";
+import { warnSameProduct } from "@/features/listings/same-product";
 import { requireAdmin } from "@/lib/auth/admin";
 import { siteUrl } from "@/lib/seo";
 import {
@@ -65,6 +66,14 @@ export async function createListing(
     .eq("id", owner.data)
     .single();
   if (supplierError) return failed(supplierError);
+  const warning = await warnSameProduct(supabase, {
+    organizationId: owner.data,
+    product: input.data,
+    form,
+    message: `${supplier.name} already has this product. Nothing was saved. Open it to change it, or save this one anyway if it is another machine.`,
+    path: "/admin/listings",
+  });
+  if (warning) return warning;
 
   const insert = (slug: string) =>
     supabase
