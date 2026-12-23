@@ -97,7 +97,7 @@ Required: title, category, supplier organization, condition (new/used/refurbishe
 ## MVP pages
 - `/` home with category discovery, featured approved listings, and clear buyer/supplier CTAs
 - `/machines` search/filter results; `/machines/[slug]` listing detail
-- `/categories/[slug]`; `/suppliers/[slug]`
+- `/categories/[slug]`; `/suppliers` directory of approved suppliers; `/suppliers/[slug]`
 - `/auth/sign-up`, `/auth/sign-in`, password reset
 - `/buyer/dashboard`, `/buyer/rfqs`, `/buyer/rfqs/[id]`
 - `/supplier/onboarding`, `/supplier/dashboard`, `/supplier/listings`, `/supplier/rfqs`, `/supplier/rfqs/[id]`

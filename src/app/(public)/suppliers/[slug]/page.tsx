@@ -66,7 +66,7 @@ export default async function SupplierPage({
           <Breadcrumbs
             isOnMachine
             items={[
-              { name: "Machinery", path: "/machines" },
+              { name: "Suppliers", path: "/suppliers" },
               { name: supplier.name, path: `/suppliers/${supplier.slug}` },
             ]}
           />

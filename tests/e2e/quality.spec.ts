@@ -51,6 +51,7 @@ const publicPages = {
     "/categories/cnc-metalworking",
   ],
   "suppliers and text": [
+    "/suppliers",
     "/suppliers/greyheron-industrial",
     "/supplier/onboarding",
     "/supplier/claim",

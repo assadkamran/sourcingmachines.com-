@@ -20,6 +20,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       "/",
       "/machines",
       "/about",
+      ...(suppliers.length ? ["/suppliers"] : []),
       // Nothing to find there before the first article.
       ...(articles.length ? ["/insights"] : []),
     ].map((path) => ({ url: absoluteUrl(path) })),

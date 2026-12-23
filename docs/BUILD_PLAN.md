@@ -178,6 +178,9 @@ First-party counts at `/admin/analytics`: visits, searches, machine and supplier
 ### Product editor (after Phase 13)
 Built 2026-12-23 at the owner's request: tabs in the listing form, features, and specifications in sections with an HTML view.
 
+### Supplier directory
+Built 2026-12-23, local copy only. `/suppliers` lists the approved companies. Before, that address was a 404: only `/suppliers/[slug]` existed and nothing linked to the list.
+
 ## Instructions for Claude Code sessions
 - Start each phase by inspecting the current project and restating scope. Do not overwrite existing work.
 - Do not run `pnpm db:reset` without the owner's agreement; add a migration and run `pnpm supabase migration up`.

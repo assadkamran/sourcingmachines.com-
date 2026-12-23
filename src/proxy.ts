@@ -86,7 +86,7 @@ async function publicPage(request: NextRequest) {
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   if (/^\/(machines|categories|suppliers|insights)(\/|$)/.test(pathname)) {
-    const response = ["/machines", "/insights"].includes(pathname)
+    const response = ["/machines", "/suppliers", "/insights"].includes(pathname)
       ? NextResponse.next()
       : await publicPage(request);
     // Also in the page itself, but a header does not depend on how it is read.
@@ -177,6 +177,7 @@ export const config = {
     "/machines",
     "/machines/:slug/:rest*",
     "/categories/:slug/:rest*",
+    "/suppliers",
     "/suppliers/:slug/:rest*",
     "/insights",
     "/insights/:slug/:rest*",

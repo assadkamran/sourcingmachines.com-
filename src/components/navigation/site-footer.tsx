@@ -8,6 +8,7 @@ const siteLinks = [
     heading: "Buying",
     links: [
       { href: "/machines", label: "Browse all machinery" },
+      { href: "/suppliers", label: "Browse suppliers" },
       { href: "/#quote-requests", label: "How quote requests work" },
     ],
   },

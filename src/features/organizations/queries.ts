@@ -97,3 +97,60 @@ export async function getSitemapSuppliers() {
       .range(from, to),
   );
 }
+
+const SUPPLIERS_PER_PAGE = 24;
+
+type SupplierPage = {
+  suppliers: (Pick<
+    Supplier,
+    "slug" | "name" | "summary" | "location" | "isDemo"
+  > & { machines: number })[];
+  // Whether there is any company that is not fictional.
+  hasReal: boolean;
+  page: number;
+  pageCount: number;
+};
+
+// The public directory. Machines are counted as a visitor sees them: approved ones only.
+export const getSuppliers = cache(async (page = 1): Promise<SupplierPage> => {
+  const supabase = await createPublicClient();
+  const from = (page - 1) * SUPPLIERS_PER_PAGE;
+  const [list, real] = await Promise.all([
+    supabase
+      .from("organizations")
+      .select(
+        "slug, name, summary, city, province, country_code, is_demo, listings(count)",
+        { count: "exact" },
+      )
+      .eq("status", "approved")
+      .eq("listings.status", "approved")
+      .order("name")
+      .order("id")
+      .range(from, from + SUPPLIERS_PER_PAGE - 1),
+    supabase
+      .from("organizations")
+      .select("id", { count: "exact", head: true })
+      .eq("status", "approved")
+      .eq("is_demo", false),
+  ]);
+  // Past the last page: show the first one instead of an error.
+  if (list.error?.code === "PGRST103" && page > 1) return getSuppliers();
+  if (list.error ?? real.error) throw list.error ?? real.error;
+  return {
+    suppliers: list.data!.map((row) => ({
+      slug: row.slug,
+      name: row.name,
+      summary: row.summary,
+      location: {
+        city: row.city,
+        province: row.province,
+        country: countryName(row.country_code),
+      },
+      isDemo: row.is_demo,
+      machines: row.listings[0]?.count ?? 0,
+    })),
+    hasReal: (real.count ?? 0) > 0,
+    page,
+    pageCount: Math.max(1, Math.ceil((list.count ?? 0) / SUPPLIERS_PER_PAGE)),
+  };
+});

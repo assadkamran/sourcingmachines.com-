@@ -67,6 +67,7 @@ It cannot send real email. Changes to the auth settings or email templates need 
 | Page | For |
 | --- | --- |
 | `/account` | Profile, password, company invitations |
+| `/suppliers` | Approved suppliers in alphabetical order, with the number of published machines |
 | `/insights` | Published articles. Write them at `/admin/articles` |
 | `/account/notifications` | What happened to your requests, listings and followed suppliers |
 | `/buyer/dashboard` | Your latest quote requests |

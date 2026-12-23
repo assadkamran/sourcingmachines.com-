@@ -50,6 +50,7 @@ test("the sitemap holds public pages only, and follows status changes", async ({
     "/machines",
     "/categories/cnc-metalworking",
     "/categories/cnc-metalworking-lathes",
+    "/suppliers",
     `/suppliers/${supplierSlug}`,
     `/machines/${shown.slug}`,
   ])
@@ -94,6 +95,7 @@ test("public pages have their own title, description, heading and address", asyn
     "/",
     "/machines",
     "/about",
+    "/suppliers",
     "/categories/cnc-metalworking",
     "/categories/cnc-metalworking-lathes",
     "/categories/smt-electronics-assembly-conveyors",

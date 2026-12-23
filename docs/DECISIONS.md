@@ -256,3 +256,11 @@ The site uses Archivo, stored in `src/app/fonts` under the SIL Open Font License
 - **An article about a supplier** is linked from its page and announced to its followers once, at the first publication. Suppliers cannot write articles.
 - **Search text is for administrators only**, also in the database. Empty means the page's own title and description. Links shared on social media keep the real title.
 - **Article views** follow the rules of the other counts. "Then opened" means later in the same visit, not a proven cause.
+
+## Supplier directory (2026-12-23)
+
+- **A page instead of a redirect.** The first flow in `docs/BLUEPRINT.md` has visitors browse supplier pages, and people try `/suppliers` when they shorten the address of a supplier.
+- **Alphabetical order,** so the page makes no claim about who is better. It shows the name, place, description and number of published machines, all public already.
+- **Linked from the footer and from each supplier's breadcrumb,** not from the main menu.
+- **Search engines** get it, also in the sitemap, once there is a company that is not fictional.
+- **Not built:** search and filters for suppliers.
