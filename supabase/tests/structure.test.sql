@@ -9,8 +9,8 @@ select is_empty(
 select is(
   (select string_agg(distinct table_name::text, ',' order by table_name::text) from information_schema.role_table_grants
     where grantee = 'anon' and table_schema = 'public'),
-  'categories,listing_images,listings,organizations',
-  'visitors can read only the four public tables in full');
+  'article_categories,articles,categories,listing_images,listings,organizations',
+  'visitors can read only these public tables in full');
 select is(
   (select string_agg(table_name || '.' || column_name, ',' order by table_name::text, column_name::text)
     from information_schema.column_privileges

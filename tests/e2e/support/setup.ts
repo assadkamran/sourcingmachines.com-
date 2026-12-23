@@ -7,7 +7,10 @@ export default async function cleanUp() {
   const files = sql(`
     select o.bucket_id || '|' || o.name from storage.objects o
     join public.organizations c on c.id::text = split_part(o.name, '/', 1)
-    where o.bucket_id in ('listing-images', 'supplier-files') and c.slug like 'e2e-probe-%'`);
+    where o.bucket_id in ('listing-images', 'supplier-files') and c.slug like 'e2e-probe-%'
+    union all select o.bucket_id || '|' || o.name from storage.objects o
+    join public.articles a on a.id::text = split_part(o.name, '/', 1)
+    where o.bucket_id = 'article-images' and a.slug like 'e2e-probe-%'`);
   if (files) {
     const status = execFileSync(
       "pnpm",
@@ -18,7 +21,11 @@ export default async function cleanUp() {
       },
     );
     const key = /^(?:SECRET_KEY|SERVICE_ROLE_KEY)="([^"]+)/m.exec(status)![1];
-    for (const bucket of ["listing-images", "supplier-files"]) {
+    for (const bucket of [
+      "listing-images",
+      "supplier-files",
+      "article-images",
+    ]) {
       const prefixes = files
         .split("\n")
         .filter((line) => line.startsWith(`${bucket}|`))
@@ -43,12 +50,15 @@ export default async function cleanUp() {
       select id from public.listings where slug like 'e2e-probe-%'
       union all select id from public.organizations where slug like 'e2e-probe-%'
       union all select id from public.rfqs where buyer_id in (select id from people)
+      union all select id from public.articles where slug like 'e2e-probe-%'
       union all select id from people;
     -- Whole visits that touched a test record.
     delete from private.analytics_events where session_id in (
       select session_id from private.analytics_events
-      where listing_id in (select id from things) or organization_id in (select id from things));
+      where listing_id in (select id from things) or organization_id in (select id from things)
+        or article_id in (select id from things));
     delete from public.rfqs where buyer_id in (select id from people);
+    delete from public.articles where slug like 'e2e-probe-%';
     delete from public.listings where slug like 'e2e-probe-%';
     delete from public.organizations where slug like 'e2e-probe-%';
     delete from private.slug_history where slug like 'e2e-probe-%';

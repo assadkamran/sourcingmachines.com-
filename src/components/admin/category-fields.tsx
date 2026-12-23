@@ -1,3 +1,4 @@
+import { SeoFields } from "@/components/admin/seo-fields";
 import type { Database } from "@/types/database";
 import {
   SelectField,
@@ -75,6 +76,15 @@ export function CategoryFields({
         />
         Active (visible to visitors)
       </label>
+      <div className="sm:col-span-2">
+        <SeoFields
+          title={category?.name ?? ""}
+          description={category?.description ?? ""}
+          path={`/categories/${category?.slug ?? "…"}`}
+          defaultTitle={category?.seo_title}
+          defaultDescription={category?.seo_description}
+        />
+      </div>
     </div>
   );
 }

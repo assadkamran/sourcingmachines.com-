@@ -1,3 +1,4 @@
+import { SeoFields } from "@/components/admin/seo-fields";
 import type { Database } from "@/types/database";
 import { TextAreaField, TextField } from "@/components/forms/fields";
 
@@ -52,6 +53,15 @@ export function SupplierFields({ supplier }: { supplier?: Supplier }) {
           </>
         )}
       </div>
+      {supplier && (
+        <SeoFields
+          title={supplier.name}
+          description={supplier.summary}
+          path={`/suppliers/${supplier.slug}`}
+          defaultTitle={supplier.seo_title}
+          defaultDescription={supplier.seo_description}
+        />
+      )}
     </>
   );
 }

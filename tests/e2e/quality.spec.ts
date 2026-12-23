@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import {
+  article,
   company,
   listing,
   NO_DATABASE,
@@ -335,4 +336,20 @@ test("security headers are set and the site cannot be framed", async ({
     expect(headers["referrer-policy"]).toBeTruthy();
     expect(headers["x-powered-by"]).toBeUndefined();
   }
+});
+
+test("accessibility and phone width: articles", async ({ page }) => {
+  const admin = await person("a11yarticles", { admin: "with code" });
+  const guide = article("Guide");
+  await admin.signIn(page.context());
+  for (const path of [
+    "/insights",
+    `/insights/${guide.slug}`,
+    "/admin/articles",
+    `/admin/articles/${guide.id}`,
+    `/admin/articles/${guide.id}?tab=details`,
+    `/admin/articles/${guide.id}?tab=search`,
+    `/admin/articles/${guide.id}/preview`,
+  ])
+    await check(page, path);
 });

@@ -21,6 +21,7 @@ const kinds: Record<string, string> = {
   listing: "Listing",
   organization: "Supplier",
   category: "Category",
+  article: "Article",
   rfq: "Quote request",
   admin: "Admin account",
   setting: "Application settings",
@@ -38,16 +39,24 @@ export async function getItems(
         .map(({ entity_id }) => entity_id),
     ),
   ];
-  const [listings, suppliers, categories, rfqs, admins] = await Promise.all([
-    supabase.from("listings").select("id, name:title").in("id", ids("listing")),
-    supabase
-      .from("organizations")
-      .select("id, name")
-      .in("id", ids("organization")),
-    supabase.from("categories").select("id, name").in("id", ids("category")),
-    supabase.from("rfqs").select("id, name:reference").in("id", ids("rfq")),
-    getEmails(supabase, ids("admin")),
-  ]);
+  const [listings, suppliers, categories, rfqs, articles, admins] =
+    await Promise.all([
+      supabase
+        .from("listings")
+        .select("id, name:title")
+        .in("id", ids("listing")),
+      supabase
+        .from("organizations")
+        .select("id, name")
+        .in("id", ids("organization")),
+      supabase.from("categories").select("id, name").in("id", ids("category")),
+      supabase.from("rfqs").select("id, name:reference").in("id", ids("rfq")),
+      supabase
+        .from("articles")
+        .select("id, name:title")
+        .in("id", ids("article")),
+      getEmails(supabase, ids("admin")),
+    ]);
   const items = new Map<string, { name: string; href?: string }>();
   for (const { entity_type, entity_id } of events)
     items.set(entity_id, { name: kinds[entity_type] ?? entity_type });
@@ -56,6 +65,7 @@ export async function getItems(
     suppliers,
     categories,
     rfqs,
+    articles,
   })) {
     if (error) throw error;
     for (const { id, name } of data)

@@ -17,7 +17,7 @@ export function SupplierProfile({
   actions,
   children,
 }: {
-  supplier: Omit<Supplier, "id" | "slug">;
+  supplier: Omit<Supplier, "id" | "slug" | "seoTitle" | "seoDescription">;
   extras: SupplierExtras;
   breadcrumbs?: React.ReactNode;
   actions?: React.ReactNode;

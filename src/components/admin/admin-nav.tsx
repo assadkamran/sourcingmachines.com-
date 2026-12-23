@@ -44,6 +44,11 @@ const groups: {
         label: "Quote requests",
         icon: "M3 4h14v10H9l-4 3v-3H3zM6 8h8M6 11h5",
       },
+      {
+        href: "/admin/articles",
+        label: "Articles",
+        icon: "M4 3h12v14H4zM7 7h6M7 10h6M7 13h4",
+      },
     ],
   },
   {

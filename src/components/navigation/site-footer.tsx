@@ -21,6 +21,7 @@ const siteLinks = [
   {
     heading: "SourcingMachines",
     links: [
+      { href: "/insights", label: "Insights" },
       { href: "/about", label: "About" },
       { href: "/contact", label: "Contact" },
       { href: "/auth/sign-in", label: "Sign in" },

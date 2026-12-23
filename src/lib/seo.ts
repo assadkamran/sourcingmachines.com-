@@ -18,6 +18,8 @@ type PageMetadata = {
   title: string;
   description: string;
   path: string;
+  // Set by an administrator for search engines. Shared links show the real title.
+  search?: { title: string | null; description: string | null };
   image?: { src: string; alt: string };
   // Demo records and filtered results may be opened, but not listed by search engines.
   index?: boolean;
@@ -29,14 +31,15 @@ export function pageMetadata({
   title,
   description,
   path,
+  search,
   image,
   index = true,
   isFullTitle = false,
 }: PageMetadata): Metadata {
   const text = summarize(description);
   return {
-    title: isFullTitle ? { absolute: title } : title,
-    description: text,
+    title: isFullTitle ? { absolute: title } : (search?.title ?? title),
+    description: search?.description ?? text,
     // A canonical link on a page that must not be indexed sends mixed signals.
     ...(index
       ? { alternates: { canonical: path } }

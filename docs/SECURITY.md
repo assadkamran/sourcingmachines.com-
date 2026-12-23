@@ -18,6 +18,7 @@ What protects the site now, what is still open, and which points need the owner.
 | Input | Zod on the server for every form, then database constraints. Name and country are required by the database before a request is sent and cannot be cleared afterwards. |
 | Buyer details | A supplier sees name, company and country. The email address is not returned by any page, function or notification a supplier can reach. |
 | Notifications | The queue holds account ids, no addresses or text. Rights are checked again when an email is sent. Emails leave out prices, messages, reasons and the admin's name. |
+| Articles | Visitors read published articles and their covers only. Every write goes through a function that needs an administrator with a code. The text is stored as checked blocks, never as HTML. |
 | In-app notifications | Each person reads only their own. The site cannot write them directly, only mark them as read. They hold no text, prices, reasons or names of buyers. Leaving a company removes its notifications. |
 | Return after sign-in | Only fixed paths of this site, checked again each time. |
 | Claim links | One per company without an owner, 14 days, single use. They need the invited, confirmed email address as well. Only a hash is stored, and the code sits after the `#`, which browsers do not send, so it is in no server log. |

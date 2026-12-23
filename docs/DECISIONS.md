@@ -185,7 +185,7 @@ The site uses Archivo, stored in `src/app/fonts` under the SIL Open Font License
 
 ## Phase 12 admin workspace (2026-12-23)
 
-- **Only pages that work are in the menu.** Articles, analytics and Merchant Center appear when they are built.
+- **Only pages that work are in the menu.** Merchant Center appears when it is built.
 - **Every figure is counted when the page opens.** "Published listings" counts what visitors can see, so an approved listing of a suspended supplier is left out.
 - **Needs attention** holds submitted listings, pending suppliers and unanswered quote requests, longest wait first. The wait of a listing or supplier is counted from its last change.
 - **The accounts page only reads.** Membership is changed on the company's page, with a reason, and administrators are still made only on the server. Emails come from `admin_find_people`, which refuses anyone but an administrator with a code.
@@ -204,7 +204,7 @@ The site uses Archivo, stored in `src/app/fonts` under the SIL Open Font License
 - **Details are kept for 90 days** (`private.analytics_days()`), the owner's choice. Then only totals per day remain. The clean-up runs when a visit is recorded or the page is opened, so it needs no scheduler.
 - **Requests, replies and reviews are not copied.** They are counted from their own tables, so they include the time before counting began.
 - **Anyone can send false visits,** as with any such counter. The site accepts them only from its own pages, limits each address, and the database limits each visit.
-- **Missing:** articles and favorites (not built), which filters are used, and click-through by place on the page.
+- **Missing:** favorites, which filters are used, and click-through by place on the page.
 - **Before launch:** the privacy page must describe this, and a lawyer should say whether consent is needed.
 
 ## Product editor (2026-12-23)
@@ -243,3 +243,16 @@ The site uses Archivo, stored in `src/app/fonts` under the SIL Open Font License
 - **Kept for 180 days.** Older ones go when the person gets a new one.
 - **Administrators get none.** Their overview has "Needs attention".
 - **Not built:** choosing what to be notified about, notifications about invitations, emails about these events beyond the existing ones.
+
+## Phase 11 articles and search text (2026-12-23)
+
+- **Article text is stored as blocks, not HTML.** Headings, paragraphs, lists, tables, quotes, bold, italic and links. The editor and its HTML view are read into blocks in the browser, the server checks them again, and the page draws them. Pictures inside the text are left out; there is one cover.
+- **Links** in the text go to this site or to a full http or https address. Anything else is dropped.
+- **Saved changes to a published article are public at once.** There is no second draft beside the public version.
+- **No reason is asked** for publishing or archiving an article. The administrator, time and action are recorded.
+- **Restoring gives a draft**, so nothing returns to the site by itself. The first publication date stays.
+- **Byline:** a real name or empty. Empty shows SourcingMachines as the author, also in the structured data.
+- **Categories instead of tags.** Up to five. The article and the category page link to each other.
+- **An article about a supplier** is linked from its page and announced to its followers once, at the first publication. Suppliers cannot write articles.
+- **Search text is for administrators only**, also in the database. Empty means the page's own title and description. Links shared on social media keep the real title.
+- **Article views** follow the rules of the other counts. "Then opened" means later in the same visit, not a proven cause.

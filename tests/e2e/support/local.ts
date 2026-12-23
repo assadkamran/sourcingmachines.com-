@@ -155,6 +155,20 @@ export function listing(
   return { id, title, slug: slugOf(title) };
 }
 
+export function article(name: string, supplierId?: string) {
+  const title = testTitle(name);
+  const id = sql(
+    `insert into public.articles (slug, title, excerpt, body, organization_id, status, published_at)
+     values ('${slugOf(title)}', '${title}', 'A summary for tests.', '[
+       {"type":"h2","text":[{"text":"Before you ask"}]},
+       {"type":"p","text":[{"text":"See the "},{"text":"machines","href":"/machines"},{"text":"."}]},
+       {"type":"ul","items":[[{"text":"Voltage"}],[{"text":"Weight"}]]},
+       {"type":"table","hasHeader":true,"rows":[[[{"text":"Part"}],[{"text":"Size"}]],[[{"text":"Bed"}],[{"text":"2 m"}]]]}
+     ]', ${supplierId ? `'${supplierId}'` : "null"}, 'published', now()) returning id`,
+  );
+  return { id, title, slug: slugOf(title) };
+}
+
 type Mail = { subject: string; text: string; html: string };
 
 export async function mailTo(address: string, subject: RegExp): Promise<Mail> {

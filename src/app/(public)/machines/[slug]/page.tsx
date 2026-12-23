@@ -32,6 +32,7 @@ export async function generateMetadata({
   return pageMetadata({
     title: listing.title,
     description: listing.description,
+    search: { title: listing.seoTitle, description: listing.seoDescription },
     path: `/machines/${listing.slug}`,
     image: listing.images[0],
     index: !listing.isDemo,

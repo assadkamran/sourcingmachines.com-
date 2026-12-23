@@ -40,7 +40,7 @@ export async function listNotifications(
     supabase
       .from("notifications")
       .select(
-        "*, organizations(name), listings(slug, title, status), rfqs(reference, listing_title)",
+        "*, organizations(name), listings(slug, title, status), articles(slug, title, status), rfqs(reference, listing_title)",
         { count: "exact" },
       )
       .order("created_at", { ascending: false })
@@ -62,6 +62,7 @@ export async function listNotifications(
 type Row = Database["public"]["Tables"]["notifications"]["Row"] & {
   organizations: { name: string } | null;
   listings: { slug: string; title: string; status: string } | null;
+  articles: { slug: string; title: string; status: string } | null;
   rfqs: { reference: string; listing_title: string } | null;
 };
 
@@ -77,10 +78,11 @@ function describe(row: Row): NotificationItem {
   const base = {
     id: row.id,
     record: {
-      record: row.rfq_id ?? row.listing_id ?? row.organization_id,
+      record:
+        row.rfq_id ?? row.listing_id ?? row.article_id ?? row.organization_id,
       side,
     },
-    isPublicPage: row.kind === "followed_listing",
+    isPublicPage: row.kind.startsWith("followed_"),
     createdAt: row.created_at,
     isUnread: row.read_at === null,
   };
@@ -96,6 +98,16 @@ function describe(row: Row): NotificationItem {
         title: `${supplier} published a new product`,
         detail: isPublic ? listing.title : null,
         href: isPublic ? `/machines/${listing.slug}` : null,
+      };
+    }
+    case "followed_article": {
+      const article = row.articles;
+      const isPublic = article?.status === "published";
+      return {
+        ...base,
+        title: `New article about ${company?.name ?? "a supplier you follow"}`,
+        detail: isPublic ? article.title : null,
+        href: isPublic ? `/insights/${article.slug}` : null,
       };
     }
     case "rfq_received":

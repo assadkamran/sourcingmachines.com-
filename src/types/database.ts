@@ -52,6 +52,100 @@ export type Database = {
         };
         Relationships: [];
       };
+      article_categories: {
+        Row: {
+          article_id: string;
+          category_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          article_id: string;
+          category_id: string;
+        };
+        Update: {
+          article_id?: string;
+          category_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "article_categories_article_id_fkey";
+            columns: ["article_id"];
+            isOneToOne: false;
+            referencedRelation: "articles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "article_categories_category_id_fkey";
+            columns: ["category_id"];
+            isOneToOne: false;
+            referencedRelation: "categories";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      articles: {
+        Row: {
+          body: NonNullable<Json>;
+          byline: string | null;
+          cover_alt: string | null;
+          cover_path: string | null;
+          created_at: string;
+          excerpt: string;
+          id: string;
+          organization_id: string | null;
+          published_at: string | null;
+          seo_description: string | null;
+          seo_title: string | null;
+          slug: string;
+          status: Database["public"]["Enums"]["article_status"];
+          title: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          body?: NonNullable<Json>;
+          byline?: string | null;
+          cover_alt?: string | null;
+          cover_path?: string | null;
+          created_at?: string;
+          excerpt?: string;
+          id?: string;
+          organization_id?: string | null;
+          published_at?: string | null;
+          seo_description?: string | null;
+          seo_title?: string | null;
+          slug: string;
+          status?: Database["public"]["Enums"]["article_status"];
+          title: string;
+          updated_at?: string;
+        };
+        Update: {
+          body?: NonNullable<Json>;
+          byline?: string | null;
+          cover_alt?: string | null;
+          cover_path?: string | null;
+          created_at?: string;
+          excerpt?: string;
+          id?: string;
+          organization_id?: string | null;
+          published_at?: string | null;
+          seo_description?: string | null;
+          seo_title?: string | null;
+          slug?: string;
+          status?: Database["public"]["Enums"]["article_status"];
+          title?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "articles_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       categories: {
         Row: {
           created_at: string;
@@ -62,6 +156,8 @@ export type Database = {
           is_active: boolean;
           name: string;
           parent_id: string | null;
+          seo_description: string | null;
+          seo_title: string | null;
           short_name: string | null;
           slug: string;
           sort_order: number;
@@ -77,6 +173,8 @@ export type Database = {
           is_active?: boolean;
           name: string;
           parent_id?: string | null;
+          seo_description?: string | null;
+          seo_title?: string | null;
           short_name?: string | null;
           slug: string;
           sort_order?: number;
@@ -91,6 +189,8 @@ export type Database = {
           is_active?: boolean;
           name?: string;
           parent_id?: string | null;
+          seo_description?: string | null;
+          seo_title?: string | null;
           short_name?: string | null;
           slug?: string;
           sort_order?: number;
@@ -210,6 +310,8 @@ export type Database = {
           quantity: number | null;
           search_terms: string;
           search_vector: unknown;
+          seo_description: string | null;
+          seo_title: string | null;
           slug: string;
           specifications: NonNullable<Json>;
           status: Database["public"]["Enums"]["listing_status"];
@@ -243,6 +345,8 @@ export type Database = {
           quantity?: number | null;
           search_terms?: string;
           search_vector?: never;
+          seo_description?: string | null;
+          seo_title?: string | null;
           slug: string;
           specifications?: NonNullable<Json>;
           status?: Database["public"]["Enums"]["listing_status"];
@@ -275,6 +379,8 @@ export type Database = {
           quantity?: number | null;
           search_terms?: string;
           search_vector?: never;
+          seo_description?: string | null;
+          seo_title?: string | null;
           slug?: string;
           specifications?: NonNullable<Json>;
           status?: Database["public"]["Enums"]["listing_status"];
@@ -346,6 +452,7 @@ export type Database = {
       };
       notifications: {
         Row: {
+          article_id: string | null;
           created_at: string;
           id: string;
           kind: string;
@@ -359,6 +466,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          article_id?: string | null;
           created_at?: string;
           id?: string;
           kind: string;
@@ -371,6 +479,7 @@ export type Database = {
           side: Database["public"]["Enums"]["rfq_party"];
         };
         Update: {
+          article_id?: string | null;
           created_at?: string;
           id?: string;
           kind?: string;
@@ -383,6 +492,13 @@ export type Database = {
           side?: Database["public"]["Enums"]["rfq_party"];
         };
         Relationships: [
+          {
+            foreignKeyName: "notifications_article_id_fkey";
+            columns: ["article_id"];
+            isOneToOne: false;
+            referencedRelation: "articles";
+            referencedColumns: ["id"];
+          },
           {
             foreignKeyName: "notifications_listing_id_fkey";
             columns: ["listing_id"];
@@ -662,6 +778,8 @@ export type Database = {
           is_demo: boolean;
           name: string;
           province: string | null;
+          seo_description: string | null;
+          seo_title: string | null;
           slug: string;
           status: Database["public"]["Enums"]["organization_status"];
           summary: string;
@@ -677,6 +795,8 @@ export type Database = {
           is_demo?: boolean;
           name: string;
           province?: string | null;
+          seo_description?: string | null;
+          seo_title?: string | null;
           slug: string;
           status?: Database["public"]["Enums"]["organization_status"];
           summary?: string;
@@ -691,6 +811,8 @@ export type Database = {
           is_demo?: boolean;
           name?: string;
           province?: string | null;
+          seo_description?: string | null;
+          seo_title?: string | null;
           slug?: string;
           status?: Database["public"]["Enums"]["organization_status"];
           summary?: string;
@@ -961,6 +1083,17 @@ export type Database = {
         Args: { from_day: string; to_day: string };
         Returns: Json;
       };
+      admin_article_views: {
+        Args: { from_day: string; to_day: string };
+        Returns: {
+          id: string;
+          opened_machine: number;
+          opened_quote: number;
+          title: string;
+          views: number;
+          visits: number;
+        }[];
+      };
       admin_cancel_owner_invite: {
         Args: { organization_id: string; reason: string };
         Returns: undefined;
@@ -1026,6 +1159,18 @@ export type Database = {
           reason: string;
           seen_at: string;
         };
+        Returns: undefined;
+      };
+      admin_save_article: {
+        Args: { article_id: string; category_ids: string[]; input: Json };
+        Returns: string;
+      };
+      admin_set_article_cover: {
+        Args: { alt: string; article_id: string; path: string };
+        Returns: undefined;
+      };
+      admin_set_article_status: {
+        Args: { action: string; article_id: string };
         Returns: undefined;
       };
       admin_set_listing_owner: {
@@ -1207,6 +1352,7 @@ export type Database = {
     };
     Enums: {
       account_intent: "buyer" | "supplier";
+      article_status: "draft" | "published" | "archived";
       listing_condition: "new" | "used" | "refurbished";
       listing_status:
         | "draft"
@@ -1355,6 +1501,7 @@ export const Constants = {
   public: {
     Enums: {
       account_intent: ["buyer", "supplier"],
+      article_status: ["draft", "published", "archived"],
       listing_condition: ["new", "used", "refurbished"],
       listing_status: [
         "draft",

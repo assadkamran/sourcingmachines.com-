@@ -10,12 +10,12 @@ Checked on 2026-12-23 against the code, migrations and local database. The brief
 | 2 Roles and access | Done, except aggregate counts of favorites and follows |
 | 3 Supplier account lifecycle | Done in Phases 8 and 9, except archived companies |
 | 4 Data model | Partly, see below |
-| 5 Admin workspace | Mostly. The workspace was added in Phase 12, analytics in Phase 13. Articles are missing |
-| 6 Articles | Missing |
-| 7 Analytics | Added in Phase 13, except articles, favorites, filter use and click-through by placement |
+| 5 Admin workspace | Mostly. The workspace was added in Phase 12, analytics in Phase 13, articles in Phase 11 |
+| 6 Articles | Done in Phase 11 |
+| 7 Analytics | Added in Phase 13, article views in Phase 11. Missing: favorites, filter use and click-through by placement |
 | 8 Customer flows | Done. Favorites and follows were added in Phase 9, notifications in Phase 10 |
 | 9 Local development and security | Done locally. Launch items are in `docs/SECURITY.md` |
-| 10 SEO | Basics done in Phase 7, old addresses in Phase 8. Custom SEO text and Merchant Center are missing |
+| 10 SEO | Basics done in Phase 7, old addresses in Phase 8. Custom SEO text in Phase 11. Merchant Center is missing |
 | 12 Guided decisions | See the table at the end |
 
 ## Already in place
@@ -45,8 +45,8 @@ Keep the existing names. Renaming would touch every rule and test for no gain.
 ## Missing or inconsistent
 
 - **Archived companies:** there is no `archived` status for a company.
-- **Articles, `/insights`, Merchant Center feed:** missing.
-- **Availability** and custom SEO text on listings: missing.
+- **Merchant Center feed:** missing.
+- **Availability** on listings: missing.
 - **Quote withdrawal, acceptance and decline:** missing. A changed offer is a new quote.
 - **Public search has no sorting choice.** Newest is always first.
 
@@ -60,7 +60,7 @@ Each phase is small and leaves existing records, ids and addresses as they are.
 | 8 | Claim invitations, approval date, redirects from old addresses | Yes. Done |
 | 9 | Supplier application details, private files, public profile, favorites and follows | Yes. Done |
 | 10 | In-app notifications | Yes. Done |
-| 11 | Articles at `/insights`, custom SEO text | Yes |
+| 11 | Articles at `/insights`, custom SEO text | Yes. Done |
 | 12 | Done, before 9 to 11: admin workspace with sidebar, needs attention, recent activity, better filters, accounts | Little |
 | 13 | Done: first-party analytics, details kept for 90 days | Yes |
 | 14 | Merchant Center preview | Yes. Only for listings with a real public price |

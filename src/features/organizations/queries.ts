@@ -11,7 +11,7 @@ export const getSupplierBySlug = cache(
     const { data, error } = await supabase
       .from("organizations")
       .select(
-        "id, slug, name, summary, city, province, country_code, approved_at, is_demo",
+        "id, slug, name, summary, city, province, country_code, approved_at, is_demo, seo_title, seo_description",
       )
       .eq("slug", slug)
       .eq("status", "approved")
@@ -30,6 +30,8 @@ export const getSupplierBySlug = cache(
       },
       approvedAt: data.approved_at,
       isDemo: data.is_demo,
+      seoTitle: data.seo_title,
+      seoDescription: data.seo_description,
     };
   },
 );

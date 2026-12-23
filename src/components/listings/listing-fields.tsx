@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { SeoFields } from "@/components/admin/seo-fields";
 import { TabPanel } from "@/components/forms/editor-tabs";
 import { SpecificationEditor } from "@/components/listings/specification-editor";
 import type { Specification } from "@/lib/utils/specifications";
@@ -248,10 +249,21 @@ export async function ListingFields({
             defaultValue={listing?.slug}
             hint={
               listing
-                ? "Changing this breaks existing links"
+                ? "Old addresses of published listings keep working"
                 : "Leave empty to create it from the title"
             }
           />
+        )}
+        {!isSupplier && (
+          <div className="sm:col-span-2">
+            <SeoFields
+              title={listing?.title ?? ""}
+              description={listing?.description ?? ""}
+              path={`/machines/${listing?.slug ?? "…"}`}
+              defaultTitle={listing?.seo_title}
+              defaultDescription={listing?.seo_description}
+            />
+          </div>
         )}
       </Tab>
     </>

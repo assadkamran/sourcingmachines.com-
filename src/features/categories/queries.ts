@@ -9,7 +9,7 @@ export const getAllCategories = cache(async (): Promise<Category[]> => {
   const { data, error } = await supabase
     .from("categories")
     .select(
-      "id, parent_id, slug, name, short_name, description, image_path, image_alt",
+      "id, parent_id, slug, name, short_name, description, image_path, image_alt, seo_title, seo_description",
     )
     .eq("is_active", true)
     .order("sort_order")
@@ -29,6 +29,8 @@ export const getAllCategories = cache(async (): Promise<Category[]> => {
       subcategories: data
         .filter(({ parent_id }) => parent_id === row.id)
         .map(({ slug, name }) => ({ slug, name })),
+      seoTitle: row.seo_title,
+      seoDescription: row.seo_description,
       image: path
         ? { src: path, alt: row.image_alt ?? parent?.image_alt ?? "" }
         : null,

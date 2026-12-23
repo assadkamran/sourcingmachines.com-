@@ -24,7 +24,9 @@ export function ListingPicture({ image, sizes, preload }: ListingPictureProps) {
       preload={preload}
       // The image optimizer keeps copies that would outlive a suspended listing,
       // so uploads are served directly.
-      unoptimized={/^\/(listing-images|supplier-files)\//.test(image.src)}
+      unoptimized={/^\/(listing-images|supplier-files|article-images)\//.test(
+        image.src,
+      )}
       className="object-cover"
     />
   );

@@ -95,11 +95,12 @@ export default async function AdminAnalyticsPage({
   const params = await searchParams;
   const { from, to, days } = period(params);
   const isRefused = Boolean(params.from || params.to) && days !== undefined;
-  const { data, error } = await supabase.rpc("admin_analytics", {
-    from_day: from,
-    to_day: to,
-  });
-  if (error) throw error;
+  const range = { from_day: from, to_day: to };
+  const [{ data, error }, articles] = await Promise.all([
+    supabase.rpc("admin_analytics", range),
+    supabase.rpc("admin_article_views", range),
+  ]);
+  if (error ?? articles.error) throw error ?? articles.error;
   const report = data as unknown as Report;
   const length = report.days.length;
   const previousStart = isoDay(Date.parse(from) - length * DAY);
@@ -296,6 +297,37 @@ export default async function AdminAnalyticsPage({
           ))}
         </Table>
       </div>
+
+      <h2 className="mt-8 mb-3 text-xl font-bold">Articles</h2>
+      <Table
+        label="Articles"
+        columns={[
+          "Article",
+          "Views",
+          "Visits",
+          "Then opened a machine",
+          "Then opened a quote form",
+        ]}
+        isEmpty={articles.data!.length === 0}
+        emptyText="No article was opened in this period."
+      >
+        {articles.data!.map((article) => (
+          <tr key={article.id}>
+            <td>
+              <Link
+                href={`/admin/articles/${article.id}`}
+                className={linkStyles}
+              >
+                {article.title}
+              </Link>
+            </td>
+            <td>{article.views}</td>
+            <td>{article.visits}</td>
+            <td>{article.opened_machine}</td>
+            <td>{article.opened_quote}</td>
+          </tr>
+        ))}
+      </Table>
 
       <h2 className="mt-8 mb-3 text-xl font-bold">Searches</h2>
       <p className="mb-3 text-ink-soft">

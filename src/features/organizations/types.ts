@@ -7,6 +7,8 @@ export type Supplier = {
   // Empty for demo companies and where no approval was recorded.
   approvedAt: string | null;
   isDemo: boolean;
+  seoTitle: string | null;
+  seoDescription: string | null;
 };
 
 export type SupplierFile = {

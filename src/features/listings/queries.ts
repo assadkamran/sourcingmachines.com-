@@ -18,7 +18,7 @@ function selectListings(supabase: PublicClient) {
       `id, slug, title, category_id, condition, description, city, province,
       country_code, manufacturer, model, year, price_visibility, currency,
       indicative_price, features, specifications, origin, quantity, lead_time, warranty,
-      video_url, is_demo,
+      video_url, is_demo, seo_title, seo_description,
       organizations!inner(slug, name), listing_images(id, path, alt_text, sort_order)`,
       { count: "exact" },
     )
@@ -78,6 +78,8 @@ function toListing(row: ListingRow): Listing {
     warranty: row.warranty,
     videoUrl: row.video_url,
     isDemo: row.is_demo,
+    seoTitle: row.seo_title,
+    seoDescription: row.seo_description,
   };
 }
 

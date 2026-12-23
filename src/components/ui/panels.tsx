@@ -55,6 +55,7 @@ export function Panel({
 
 const tones: Record<string, string> = {
   approved: "bg-green-100 text-green-900",
+  published: "bg-green-100 text-green-900",
   replied: "bg-green-100 text-green-900",
   submitted: "bg-amber-100 text-amber-950",
   pending: "bg-amber-100 text-amber-950",

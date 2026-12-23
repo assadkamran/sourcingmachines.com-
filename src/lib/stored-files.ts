@@ -20,7 +20,7 @@ const notFound = () =>
 // storage policies decide. A token was issued by Supabase to someone who may see it.
 export async function serveStoredFile(
   request: Request,
-  bucket: "listing-images" | "supplier-files",
+  bucket: "listing-images" | "supplier-files" | "article-images",
   path: string,
 ) {
   const type = types[path.split(".").at(-1) ?? ""];
@@ -63,16 +63,17 @@ export async function serveStoredFile(
 export async function signedFiles(
   supabase: SupabaseClient<Database>,
   paths: string[],
+  bucket: "supplier-files" | "article-images" = "supplier-files",
 ): Promise<Map<string, string>> {
   if (paths.length === 0) return new Map();
   const { data, error } = await supabase.storage
-    .from("supplier-files")
+    .from(bucket)
     .createSignedUrls(paths, 900);
   if (error) throw error;
   return new Map(
     data.flatMap(({ path, signedUrl }) =>
       path && signedUrl
-        ? [[path, `/supplier-files/${path}${new URL(signedUrl).search}`]]
+        ? [[path, `/${bucket}/${path}${new URL(signedUrl).search}`]]
         : [],
     ),
   );

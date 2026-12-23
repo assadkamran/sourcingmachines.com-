@@ -42,7 +42,7 @@ const country = z
   .toUpperCase()
   .regex(/^[A-Z]{2}$/, "Country must be a two-letter code, such as CN");
 
-const slug = z
+export const slug = z
   .string()
   .trim()
   .max(80, "Web address is longer than 80 characters")

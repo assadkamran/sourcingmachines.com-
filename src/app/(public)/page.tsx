@@ -1,6 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
+import { ArticleSection } from "@/components/articles/article-list";
+import { getArticles } from "@/features/articles/queries";
 import { CategoryCard } from "@/components/listings/category-card";
 import { ListingCard } from "@/components/listings/listing-card";
 import {
@@ -125,6 +127,11 @@ function SectionLoading({ children }: { children: string }) {
       {children}
     </p>
   );
+}
+
+async function LatestArticles() {
+  const { articles } = await getArticles({ limit: 3 });
+  return <ArticleSection title="Insights" articles={articles} />;
 }
 
 export default function Home() {
@@ -346,6 +353,9 @@ export default function Home() {
           </div>
         </div>
       </section>
+      <Suspense>
+        <LatestArticles />
+      </Suspense>
     </>
   );
 }

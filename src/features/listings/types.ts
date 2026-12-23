@@ -31,6 +31,8 @@ export type Listing = {
   warranty: string | null;
   videoUrl: string | null;
   isDemo: boolean;
+  seoTitle: string | null;
+  seoDescription: string | null;
 };
 
 export type ListingSearch = {

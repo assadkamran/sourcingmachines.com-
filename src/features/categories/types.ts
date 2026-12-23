@@ -6,5 +6,7 @@ export type Category = {
   shortName: string;
   description: string;
   subcategories: { slug: string; name: string }[];
+  seoTitle: string | null;
+  seoDescription: string | null;
   image: { src: string; alt: string } | null;
 };

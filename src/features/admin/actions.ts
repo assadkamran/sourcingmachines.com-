@@ -27,6 +27,7 @@ import {
   rfqStatuses,
   slugify,
 } from "@/lib/validation/admin";
+import { seoSchema } from "@/lib/validation/article";
 
 // Every action checks the admin again and validates its input, including the
 // ids bound to the form. The database enforces the same rules once more.
@@ -52,15 +53,22 @@ export async function createListing(
     .uuid("Choose the supplier that owns this listing")
     .safeParse(form.get("organization_id"));
   const input = listingSchema.safeParse(Object.fromEntries(form));
+  const seo = seoSchema.safeParse(Object.fromEntries(form));
   if (!owner.success) return invalid(owner.error);
   if (!input.success) return invalid(input.error);
+  if (!seo.success) return invalid(seo.error);
 
   const slug = input.data.slug || slugify(input.data.title);
   if (!slug)
     return { errors: ["Enter a web address using letters or numbers"] };
   const { data, error } = await supabase
     .from("listings")
-    .insert({ ...input.data, slug, organization_id: owner.data })
+    .insert({
+      ...input.data,
+      ...seo.data,
+      slug,
+      organization_id: owner.data,
+    })
     .select("id")
     .single();
   if (error) return failed(error);
@@ -79,10 +87,12 @@ export async function updateListing(
   if (!id.success) return invalid(id.error);
   if (!input.success) return invalid(input.error);
   if (!input.data.slug) return { errors: ["Web address is required"] };
+  const seo = seoSchema.safeParse(Object.fromEntries(form));
+  if (!seo.success) return invalid(seo.error);
 
   const { data, error } = await supabase
     .from("listings")
-    .update(input.data)
+    .update({ ...input.data, ...seo.data })
     .eq("id", id.data)
     .select("id")
     .maybeSingle();
@@ -199,10 +209,12 @@ export async function updateOrganization(
   const input = organizationSchema.safeParse(Object.fromEntries(form));
   if (!id.success) return invalid(id.error);
   if (!input.success) return invalid(input.error);
+  const seo = seoSchema.safeParse(Object.fromEntries(form));
+  if (!seo.success) return invalid(seo.error);
 
   const { data, error } = await supabase
     .from("organizations")
-    .update(input.data)
+    .update({ ...input.data, ...seo.data })
     .eq("id", id.data)
     .select("id")
     .maybeSingle();
@@ -385,6 +397,8 @@ export async function saveCategory(
   const input = categorySchema.safeParse(Object.fromEntries(form));
   if (!id.success) return invalid(id.error);
   if (!input.success) return invalid(input.error);
+  const seo = seoSchema.safeParse(Object.fromEntries(form));
+  if (!seo.success) return invalid(seo.error);
   const slug = input.data.slug || slugify(input.data.name);
   if (!slug)
     return { errors: ["Enter a web address using letters or numbers"] };
@@ -411,7 +425,7 @@ export async function saveCategory(
     }
   }
 
-  const values = { ...input.data, slug };
+  const values = { ...input.data, ...seo.data, slug };
   const query = id.data
     ? supabase.from("categories").update(values).eq("id", id.data)
     : supabase.from("categories").insert(values);

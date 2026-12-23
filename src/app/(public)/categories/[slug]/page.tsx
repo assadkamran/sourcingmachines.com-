@@ -11,6 +11,8 @@ import {
   MachineSearch,
   MachineSearchSkeleton,
 } from "@/components/listings/machine-search";
+import { ArticleSection } from "@/components/articles/article-list";
+import { getCategoryArticles } from "@/features/articles/queries";
 import { ResultsLayout } from "@/components/listings/results-layout";
 import { Breadcrumbs } from "@/components/navigation/breadcrumbs";
 import {
@@ -42,6 +44,7 @@ export async function generateMetadata({
     description:
       category.description ||
       `${title}. Browse machinery from suppliers in China, compare condition, location and specifications, and request a quote.`,
+    search: { title: category.seoTitle, description: category.seoDescription },
     path: `/categories/${category.slug}`,
     image: category.image ?? undefined,
     index: !isRefined(Object.keys(await searchParams)),
@@ -85,6 +88,15 @@ async function CategoryResults({ slug, searchParams }: CategorySearchProps) {
       params={toSearchParams(search)}
       query={search.query}
       categoryName={category.name}
+    />
+  );
+}
+
+async function CategoryArticles({ category }: { category: Category }) {
+  return (
+    <ArticleSection
+      title={`Articles about ${category.name}`}
+      articles={await getCategoryArticles(category.id)}
     />
   );
 }
@@ -166,6 +178,9 @@ export default async function CategoryPage({
           <CategoryResults slug={slug} searchParams={searchParams} />
         </Suspense>
       </ResultsLayout>
+      <Suspense>
+        <CategoryArticles category={category} />
+      </Suspense>
     </>
   );
 }

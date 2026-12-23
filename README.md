@@ -67,6 +67,7 @@ It cannot send real email. Changes to the auth settings or email templates need 
 | Page | For |
 | --- | --- |
 | `/account` | Profile, password, company invitations |
+| `/insights` | Published articles. Write them at `/admin/articles` |
 | `/account/notifications` | What happened to your requests, listings and followed suppliers |
 | `/buyer/dashboard` | Your latest quote requests |
 | `/buyer/rfqs`, `/buyer/rfqs/[id]` | All requests you sent; read, reply, mark as negotiating, close or cancel |
@@ -127,7 +128,7 @@ The homepage, `/machines`, `/machines/[slug]`, `/categories/[slug]` and `/suppli
 
 `/machines/[slug]/request-quote` is the quote request form; it needs a signed-in account. About, Contact, Privacy and Terms are short pages. Privacy and Terms are placeholders awaiting legal review.
 
-`/sitemap.xml` and `/robots.txt` are made by the app. The sitemap leaves out demo records, so it holds only fixed pages and categories until real listings exist. The public address is set in `src/lib/seo.ts`.
+`/sitemap.xml` and `/robots.txt` are made by the app. The sitemap leaves out demo records, so it holds only fixed pages and categories until real listings and articles exist. The public address is set in `src/lib/seo.ts`.
 
 Product assumptions and technical choices are recorded in `docs/DECISIONS.md`.
 

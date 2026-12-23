@@ -7,12 +7,14 @@ const publicTables: Record<string, string> = {
   machines: "listings",
   categories: "categories",
   suppliers: "organizations",
+  insights: "articles",
 };
 
 const entities: Record<string, string> = {
   machines: "listing",
   categories: "category",
   suppliers: "organization",
+  insights: "article",
 };
 
 // An address that was changed leads to the present one. The database answers only
@@ -58,7 +60,9 @@ async function publicPage(request: NextRequest) {
   };
   if (!/^[a-z0-9-]{1,120}$/.test(slug)) return notFound();
   const visible =
-    section === "categories" ? "is_active=is.true" : "status=eq.approved";
+    { categories: "is_active=is.true", insights: "status=eq.published" }[
+      section
+    ] ?? "status=eq.approved";
 
   try {
     const response = await fetch(
@@ -81,11 +85,10 @@ async function publicPage(request: NextRequest) {
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  if (/^\/(machines|categories|suppliers)(\/|$)/.test(pathname)) {
-    const response =
-      pathname === "/machines"
-        ? NextResponse.next()
-        : await publicPage(request);
+  if (/^\/(machines|categories|suppliers|insights)(\/|$)/.test(pathname)) {
+    const response = ["/machines", "/insights"].includes(pathname)
+      ? NextResponse.next()
+      : await publicPage(request);
     // Also in the page itself, but a header does not depend on how it is read.
     if (isRefined(request.nextUrl.searchParams.keys()))
       response.headers.set("X-Robots-Tag", "noindex, follow");
@@ -174,5 +177,7 @@ export const config = {
     "/machines/:slug/:rest*",
     "/categories/:slug/:rest*",
     "/suppliers/:slug/:rest*",
+    "/insights",
+    "/insights/:slug/:rest*",
   ],
 };
