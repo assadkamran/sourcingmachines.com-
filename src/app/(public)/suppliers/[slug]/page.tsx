@@ -1,11 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { ListingResults } from "@/components/listings/listing-results";
 import { Breadcrumbs } from "@/components/navigation/breadcrumbs";
 import { buttonStyles } from "@/components/ui/button-styles";
 import { getListingsBySupplier } from "@/features/listings/queries";
-import { getSupplierBySlug } from "@/features/organizations/queries";
+import { SupplierActions } from "@/components/suppliers/supplier-actions";
+import { SupplierProfile } from "@/components/suppliers/supplier-profile";
+import {
+  getSupplierBySlug,
+  getSupplierExtras,
+} from "@/features/organizations/queries";
 import { isRefined, pageMetadata } from "@/lib/seo";
 import { formatLocation } from "@/lib/utils/format-listing";
 import { pageNumber } from "@/lib/validation/machine-search";
@@ -29,11 +35,6 @@ export async function generateMetadata({
 
 export const instant = false;
 
-const joined = new Intl.DateTimeFormat("en-GB", {
-  dateStyle: "long",
-  timeZone: "UTC",
-});
-
 export default async function SupplierPage({
   params,
   searchParams,
@@ -43,52 +44,51 @@ export default async function SupplierPage({
   if (!supplier) notFound();
 
   const page = pageNumber.parse((await searchParams).page);
-  const results = await getListingsBySupplier(supplier.id, page);
+  const [results, extras] = await Promise.all([
+    getListingsBySupplier(supplier.id, page),
+    getSupplierExtras(supplier.id),
+  ]);
+  // A quote request is always about one machine.
+  const [only] = results.listings;
+  const quoteLink =
+    results.total === 1 ? `/machines/${only!.slug}/request-quote` : "#products";
 
   return (
-    <>
-      <div data-surface="machine" className="bg-machine text-white">
-        <div className="page-width py-10 lg:py-12">
-          <Breadcrumbs
-            isOnMachine
-            items={[
-              { name: "Machinery", path: "/machines" },
-              { name: supplier.name, path: `/suppliers/${supplier.slug}` },
-            ]}
-          />
-          {supplier.isDemo && (
-            <p className="mt-3 text-sm font-semibold text-signal">
-              Demo supplier
-            </p>
-          )}
-          <h1 className="mt-2 text-3xl leading-tight font-bold tracking-tight text-balance sm:text-4xl">
-            {supplier.name}
-          </h1>
-          <p className="mt-3 text-lg text-machine-soft">
-            {formatLocation(supplier.location)}
-          </p>
-          {supplier.approvedAt && (
-            <p className="mt-1 text-machine-soft">
-              Joined SourcingMachines on{" "}
-              <time dateTime={supplier.approvedAt}>
-                {joined.format(new Date(supplier.approvedAt))}
-              </time>
-            </p>
-          )}
-          <p className="mt-5 max-w-[60ch] text-lg leading-relaxed text-machine-soft">
-            {supplier.summary}
-          </p>
-        </div>
-      </div>
-      <div className="page-width py-10 lg:py-12">
-        <ListingResults
-          results={results}
-          path={`/suppliers/${supplier.slug}`}
+    <SupplierProfile
+      supplier={supplier}
+      extras={extras}
+      breadcrumbs={
+        <Breadcrumbs
+          isOnMachine
+          items={[
+            { name: "Machinery", path: "/machines" },
+            { name: supplier.name, path: `/suppliers/${supplier.slug}` },
+          ]}
         />
-        <Link href="/machines" className={buttonStyles("outline", "mt-10")}>
-          Search all machinery
-        </Link>
-      </div>
-    </>
+      }
+      actions={
+        <div className="flex flex-wrap items-center gap-3">
+          {results.total > 0 && (
+            <Link href={quoteLink} className={buttonStyles("machine")}>
+              Request a quote
+            </Link>
+          )}
+          <Suspense>
+            <SupplierActions supplier={supplier} />
+          </Suspense>
+        </div>
+      }
+    >
+      <h2 className="mb-5 text-2xl font-bold tracking-tight">Machinery</h2>
+      {results.total > 1 && (
+        <p className="mb-5 text-ink-soft">
+          To ask for a quote, choose the machine you are interested in.
+        </p>
+      )}
+      <ListingResults results={results} path={`/suppliers/${supplier.slug}`} />
+      <Link href="/machines" className={buttonStyles("outline", "mt-10")}>
+        Search all machinery
+      </Link>
+    </SupplierProfile>
   );
 }

@@ -17,7 +17,7 @@ function selectListings(supabase: PublicClient) {
     .select(
       `id, slug, title, category_id, condition, description, city, province,
       country_code, manufacturer, model, year, price_visibility, currency,
-      indicative_price, specifications, origin, quantity, lead_time, warranty,
+      indicative_price, features, specifications, origin, quantity, lead_time, warranty,
       video_url, is_demo,
       organizations!inner(slug, name), listing_images(id, path, alt_text, sort_order)`,
       { count: "exact" },
@@ -61,6 +61,7 @@ function toListing(row: ListingRow): Listing {
             amount: row.indicative_price,
           }
         : { visibility: "quote_only" },
+    features: row.features.split("\n").filter(Boolean),
     // The database checks the shape of every specification.
     specifications: row.specifications as Listing["specifications"],
     images: row.listing_images

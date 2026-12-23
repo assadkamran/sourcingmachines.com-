@@ -21,9 +21,7 @@ test("the overview shows real figures, what is waiting and what happened", async
   const waiting = page.locator("section", {
     has: page.getByRole("heading", { name: "Needs attention" }),
   });
-  await expect(waiting.getByRole("listitem").first()).toContainText(
-    supplier.name,
-  );
+  await expect(waiting.getByRole("row").nth(1)).toContainText(supplier.name);
   await waiting.getByRole("link", { name: machine.title }).click();
   await expect(
     page.getByRole("heading", { level: 1, name: machine.title }),
@@ -59,8 +57,11 @@ test("lists are searched and filtered, and odd input is plain text", async ({
   await main.getByRole("button", { name: "Filter" }).click();
   await expect(link(machine.title)).toBeVisible();
   await expect(link(draft.title)).toBeVisible();
-  await main.getByLabel("Status").selectOption("draft");
-  await main.getByRole("button", { name: "Filter" }).click();
+  await main
+    .getByRole("navigation", { name: "Status" })
+    .getByRole("link", { name: /draft/i })
+    .click();
+  await page.waitForURL(/status=draft/);
   await expect(link(machine.title)).toHaveCount(0);
   await expect(link(draft.title)).toBeVisible();
   await link("Clear").click();
@@ -78,8 +79,8 @@ test("lists are searched and filtered, and odd input is plain text", async ({
   }
 
   await page.goto(`/admin/suppliers/${supplier.id}`);
+  await link("Listings 2").click();
   await expect(link(machine.title)).toBeVisible();
-  await expect(main.getByText("Listings (2)")).toBeVisible();
   await link("Add listing").click();
   await expect(main.getByLabel("Supplier that owns this listing")).toHaveValue(
     supplier.id,

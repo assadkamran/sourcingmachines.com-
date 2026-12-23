@@ -21,6 +21,7 @@ export const limits = {
   emailPerVisitor: { max: 20, windowMs: 60 * MINUTE },
   emailPerAddress: { max: 5, windowMs: 60 * MINUTE },
   adminCode: { max: 10, windowMs: 15 * MINUTE },
+  visits: { max: 600, windowMs: 10 * MINUTE },
 };
 
 // Records one attempt and says whether it is allowed.

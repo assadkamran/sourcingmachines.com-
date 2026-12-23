@@ -34,7 +34,7 @@ export default async function AdminCategoryPage({
         title={category.data.name}
         parent={{ href: "/admin/categories", label: "Categories" }}
       />
-      <div className="grid items-start gap-6 xl:grid-cols-[1.6fr_1fr]">
+      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_20rem]">
         <Panel title="Details">
           <ActionForm
             action={saveCategory.bind(null, category.data.id)}

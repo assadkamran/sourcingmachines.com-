@@ -8,9 +8,11 @@ import {
 import { buttonStyles } from "@/components/ui/button-styles";
 import {
   formatDate,
+  formatDay,
   linkStyles,
   PageHeading,
   Panel,
+  Table,
 } from "@/components/ui/panels";
 import { requireAdmin } from "@/lib/auth/admin";
 
@@ -20,7 +22,7 @@ export default async function AdminOverviewPage() {
   const { supabase } = await requireAdmin();
   const count = { count: "exact" } as const;
   const headOnly = { ...count, head: true } as const;
-  const [published, approved, listings, suppliers, rfqs, events] =
+  const [published, approved, listings, suppliers, rfqs, events, files, links] =
     await Promise.all([
       supabase
         .from("listings")
@@ -56,7 +58,28 @@ export default async function AdminOverviewPage() {
         .from("admin_audit_events")
         .select("*")
         .order("id", { ascending: false })
-        .limit(8),
+        .limit(6),
+      // Uploads and links of approved companies. The others wait with the company.
+      supabase
+        .from("organization_files")
+        .select(
+          "organization_id, created_at, organizations!inner(name, status)",
+        )
+        .eq("wants_public", true)
+        .eq("review_status", "pending")
+        .eq("organizations.status", "approved")
+        .order("created_at")
+        .limit(50),
+      supabase
+        .from("organization_links")
+        .select(
+          "organization_id, created_at, organizations!inner(name, status)",
+        )
+        .eq("wants_public", true)
+        .eq("review_status", "pending")
+        .eq("organizations.status", "approved")
+        .order("created_at")
+        .limit(50),
     ]);
   for (const { error } of [
     published,
@@ -65,6 +88,8 @@ export default async function AdminOverviewPage() {
     suppliers,
     rfqs,
     events,
+    files,
+    links,
   ])
     if (error) throw error;
 
@@ -98,7 +123,19 @@ export default async function AdminOverviewPage() {
       isQueue: true,
     },
   ];
+  // One line per company, however many items it has.
+  const items = new Map(
+    [...(files.data ?? []), ...(links.data ?? [])]
+      .toSorted((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))
+      .map((item) => [item.organization_id, item]),
+  );
   const waiting = [
+    ...[...items].map(([id, item]) => ({
+      href: `/admin/suppliers/${id}?tab=application`,
+      title: item.organizations.name,
+      detail: "Review files or links for the public page",
+      since: item.created_at,
+    })),
     ...(listings.data ?? []).map((listing) => ({
       href: `/admin/listings/${listing.id}`,
       title: listing.title,
@@ -121,7 +158,7 @@ export default async function AdminOverviewPage() {
     .toSorted((a, b) => Date.parse(a.since) - Date.parse(b.since))
     .slice(0, WAITING_SHOWN);
   const recent = events.data ?? [];
-  const [emails, items] = await Promise.all([
+  const [emails, names] = await Promise.all([
     getEmails(
       supabase,
       recent.map(({ actor_id }) => actor_id),
@@ -141,49 +178,62 @@ export default async function AdminOverviewPage() {
           </Link>
         </div>
       </PageHeading>
-      <ul className="grid gap-px overflow-hidden rounded-plate border border-line bg-line grid-cols-2 xl:grid-cols-5">
+      <ul className="mb-5 grid grid-cols-2 gap-px overflow-hidden rounded-plate border border-line bg-line xl:grid-cols-5">
         {figures.map(({ label, value, href, isQueue }) => (
           <li
             key={href}
-            className={`p-5 max-xl:last:col-span-2 ${isQueue && value ? "bg-signal" : "bg-white"}`}
+            className="relative bg-white px-5 py-4 hover:bg-shop max-xl:last:col-span-2"
           >
-            <p className="text-4xl font-bold tabular-nums">{value ?? 0}</p>
+            <p className="flex items-center gap-2 text-2xl font-bold">
+              {value ?? 0}
+              {isQueue && Boolean(value) && (
+                <span
+                  aria-hidden="true"
+                  className="size-2.5 rounded-full bg-signal"
+                />
+              )}
+            </p>
+            {/* The whole box can be clicked. */}
             <Link
               href={href}
-              className="mt-1 inline-block font-semibold underline decoration-ink/30 underline-offset-2 hover:decoration-ink"
+              className="text-ink-soft after:absolute after:inset-0 hover:text-ink"
             >
               {label}
             </Link>
           </li>
         ))}
       </ul>
-      <div className="mt-6 grid items-start gap-6 xl:grid-cols-2">
-        <Panel title="Needs attention" intro="Longest wait first.">
-          {waiting.length === 0 ? (
-            <p>Nothing is waiting for you or for a supplier.</p>
-          ) : (
-            <ul className="divide-y divide-line border-t border-line">
-              {waiting.map(({ href, title, detail, since }) => (
-                <li key={href} className="py-3 break-words">
+      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_22rem]">
+        <section className="list-card min-w-0 rounded-plate border border-line bg-white">
+          <h2 className="border-b border-line px-5 py-4 text-xl font-bold">
+            Needs attention
+          </h2>
+          <Table
+            label="Needs attention"
+            columns={["Item", "What to do", "Waiting since"]}
+            isEmpty={waiting.length === 0}
+            emptyText="Nothing is waiting for you or for a supplier."
+          >
+            {waiting.map(({ href, title, detail, since }) => (
+              <tr key={href}>
+                <td>
                   <Link href={href} className={linkStyles}>
                     {title}
                   </Link>
-                  <p>{detail}</p>
-                  <p className="text-sm text-ink-soft">
-                    Since {formatDate(since)} UTC
-                  </p>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Panel>
+                </td>
+                <td>{detail}</td>
+                <td className="whitespace-nowrap">{formatDay(since)}</td>
+              </tr>
+            ))}
+          </Table>
+        </section>
         <Panel title="Recent activity">
           {recent.length === 0 ? (
             <p>No changes recorded yet.</p>
           ) : (
             <ol className="divide-y divide-line border-t border-line">
               {recent.map((event) => {
-                const item = items.get(event.entity_id);
+                const item = names.get(event.entity_id);
                 return (
                   <li key={event.id} className="py-3 break-words">
                     {item?.href ? (

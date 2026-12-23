@@ -31,11 +31,25 @@ cp -a public "$release/public"
 chown -R root:root "$release"
 chmod -R u=rwX,go=rX "$release"
 
+# The app cannot write to its release. It keeps resized photos and page shells in
+# /var/cache, in a folder per release so nothing old is shown after an update.
+# The service may write there because of CacheDirectory= in its cache.conf.
+cache=/var/cache/sourcingmachines-preview
+id="$(basename "$release")"
+install -d -o smpreview -g smpreview -m 750 \
+  "$cache" "$cache/$id" "$cache/$id/cache" "$cache/$id/route-cache"
+rm -rf "$release/.next/cache" "$release/.next/server/route-cache"
+ln -s "$cache/$id/cache" "$release/.next/cache"
+ln -s "$cache/$id/route-cache" "$release/.next/server/route-cache"
+
 old="$(readlink "$base/current" || true)"
 ln -sfn "$release" "$base/current"
 systemctl restart sourcingmachines-preview
 for _ in $(seq 20); do
   if curl -fs -o /dev/null http://127.0.0.1:3402/; then
+    # Saved copies are remade when needed. Keep this release's and the previous one's.
+    find "$cache" -mindepth 1 -maxdepth 1 -type d -name '20*' \
+      ! -name "$id" ! -name "$(basename "${old:-none}")" -exec rm -rf {} +
     echo "Preview updated: $release"
     exit 0
   fi

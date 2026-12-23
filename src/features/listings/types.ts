@@ -1,3 +1,5 @@
+import type { Specification } from "@/lib/utils/specifications";
+
 export type ListingCondition = "new" | "used" | "refurbished";
 
 export type ListingPrice =
@@ -20,7 +22,8 @@ export type Listing = {
   model: string | null;
   year: number | null;
   price: ListingPrice;
-  specifications: { label: string; value: string }[];
+  features: string[];
+  specifications: Specification[];
   images: ListingImage[];
   origin: string | null;
   quantity: number | null;

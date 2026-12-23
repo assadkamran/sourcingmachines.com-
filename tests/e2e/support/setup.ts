@@ -5,9 +5,9 @@ import { API, sql } from "./local";
 // starts with e2e-probe. Runs before (after an interrupted run) and after the tests.
 export default async function cleanUp() {
   const files = sql(`
-    select o.name from storage.objects o
+    select o.bucket_id || '|' || o.name from storage.objects o
     join public.organizations c on c.id::text = split_part(o.name, '/', 1)
-    where o.bucket_id = 'listing-images' and c.slug like 'e2e-probe-%'`);
+    where o.bucket_id in ('listing-images', 'supplier-files') and c.slug like 'e2e-probe-%'`);
   if (files) {
     const status = execFileSync(
       "pnpm",
@@ -18,15 +18,22 @@ export default async function cleanUp() {
       },
     );
     const key = /^(?:SECRET_KEY|SERVICE_ROLE_KEY)="([^"]+)/m.exec(status)![1];
-    await fetch(`${API}/storage/v1/object/listing-images`, {
-      method: "DELETE",
-      headers: {
-        apikey: key,
-        authorization: `Bearer ${key}`,
-        "content-type": "application/json",
-      },
-      body: JSON.stringify({ prefixes: files.split("\n") }),
-    });
+    for (const bucket of ["listing-images", "supplier-files"]) {
+      const prefixes = files
+        .split("\n")
+        .filter((line) => line.startsWith(`${bucket}|`))
+        .map((line) => line.slice(bucket.length + 1));
+      if (prefixes.length)
+        await fetch(`${API}/storage/v1/object/${bucket}`, {
+          method: "DELETE",
+          headers: {
+            apikey: key,
+            authorization: `Bearer ${key}`,
+            "content-type": "application/json",
+          },
+          body: JSON.stringify({ prefixes }),
+        });
+    }
   }
   sql(`
     begin;
@@ -37,6 +44,10 @@ export default async function cleanUp() {
       union all select id from public.organizations where slug like 'e2e-probe-%'
       union all select id from public.rfqs where buyer_id in (select id from people)
       union all select id from people;
+    -- Whole visits that touched a test record.
+    delete from private.analytics_events where session_id in (
+      select session_id from private.analytics_events
+      where listing_id in (select id from things) or organization_id in (select id from things));
     delete from public.rfqs where buyer_id in (select id from people);
     delete from public.listings where slug like 'e2e-probe-%';
     delete from public.organizations where slug like 'e2e-probe-%';

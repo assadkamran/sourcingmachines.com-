@@ -89,12 +89,13 @@ export async function proxy(request: NextRequest) {
     // Also in the page itself, but a header does not depend on how it is read.
     if (isRefined(request.nextUrl.searchParams.keys()))
       response.headers.set("X-Robots-Tag", "noindex, follow");
-    // The quote form is on a public address but needs a fresh session.
-    if (
-      [301, 404].includes(response.status) ||
-      !pathname.endsWith("/request-quote")
-    )
-      return response;
+    // The quote form is on a public address but needs a fresh session. So does a
+    // supplier's page for someone who is signed in: it shows their favorites.
+    const needsSession =
+      pathname.endsWith("/request-quote") ||
+      (pathname.startsWith("/suppliers/") &&
+        request.cookies.getAll().some(({ name }) => name.startsWith("sb-")));
+    if ([301, 404].includes(response.status) || !needsSession) return response;
   }
   return sessionPage(request);
 }
@@ -142,6 +143,7 @@ async function sessionPage(request: NextRequest) {
   const isOpen =
     pathname.startsWith("/auth/") ||
     pathname.startsWith("/machines/") ||
+    pathname.startsWith("/suppliers/") ||
     pathname === "/supplier/onboarding" ||
     pathname === "/supplier/claim";
   // Every action checks the session itself. Redirecting its request here would lose
@@ -153,7 +155,9 @@ async function sessionPage(request: NextRequest) {
     signIn.searchParams.set("next", isAdminArea ? "/admin" : pathname);
     return NextResponse.redirect(signIn);
   }
-  response.headers.set("X-Robots-Tag", "noindex, nofollow");
+  // A supplier's page is public and says itself whether it may be indexed.
+  if (!pathname.startsWith("/suppliers/"))
+    response.headers.set("X-Robots-Tag", "noindex, nofollow");
   return response;
 }
 

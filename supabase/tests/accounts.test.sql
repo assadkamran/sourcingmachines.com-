@@ -8,25 +8,25 @@ update auth.users set email_confirmed_at = now() where id::text like '00000000-0
 
 -- Registration
 select pg_temp.sign_out();
-select throws_ok($$select public.register_company('X Co', '', '', '')$$, '42501', null, 'visitors cannot register a company');
+select throws_ok($$select public.save_company(null, '{"name":"X Co","summary":"","city":"","country_code":"CN"}')$$, '42501', null, 'visitors cannot register a company');
 select pg_temp.sign_in('b1');
-select throws_ok($$select public.register_company('X Co', '', '', '')$$, '42501', 'Sign in with a confirmed email address first', 'an unconfirmed address cannot register');
+select throws_ok($$select public.save_company(null, '{"name":"X Co","summary":"","city":"","country_code":"CN"}')$$, '42501', 'Sign in with a confirmed email address first', 'an unconfirmed address cannot register');
 select pg_temp.sign_in('e1');
-select throws_ok($$select public.register_company('X Co', '', '', '')$$, '42501', 'An administrator cannot join a supplier company', 'an admin cannot register a company');
+select throws_ok($$select public.save_company(null, '{"name":"X Co","summary":"","city":"","country_code":"CN"}')$$, '42501', 'An administrator cannot join a supplier company', 'an admin cannot register a company');
 select pg_temp.sign_in('d1');
-select lives_ok($$select public.register_company(' Test A ', 'Hi', 'Wuxi', '')$$, 'a confirmed person can register');
+select lives_ok($$select public.save_company(null, '{"name":" Test A ","summary":"Hi","city":"Wuxi","country_code":"CN"}')$$, 'a confirmed person can register');
 select results_eq($$select o.name, o.status::text, o.country_code, m.role::text, o.is_demo from public.organizations o
   join public.organization_members m on m.organization_id = o.id where m.user_id = '00000000-0000-4000-8000-0000000000d1'$$,
-  $$values ('Test A', 'pending', 'CN', 'owner', false)$$, 'the company is pending and the person owns it');
-select ok((select slug from public.organizations where status = 'pending' and name = 'Test A') ~ '^test-a-[0-9a-f]{6}$', 'a taken address gets a suffix');
-select throws_ok($$select public.register_company('Second', '', '', '')$$, '23514', null, 'only one unapproved company at a time');
-select throws_ok($$update public.organizations set status = 'approved' where name = 'Test A' and status = 'pending'$$, '42501', null, 'an owner cannot approve their company');
+  $$values ('Test A', 'draft', 'CN', 'owner', false)$$, 'the company is a draft and the person owns it');
+select ok((select slug from public.organizations where status = 'draft' and name = 'Test A') ~ '^test-a-[0-9a-f]{6}$', 'a taken address gets a suffix');
+select throws_ok($$select public.save_company(null, '{"name":"Second","summary":"","city":"","country_code":"CN"}')$$, '23514', null, 'only one unapproved company at a time');
+select throws_ok($$update public.organizations set status = 'approved' where name = 'Test A' and status = 'draft'$$, '42501', null, 'an owner cannot approve their company');
 select throws_ok($$insert into public.organization_members (organization_id, user_id, role) values ('10000000-0000-4000-8000-00000000000a', '00000000-0000-4000-8000-0000000000d1', 'owner')$$, '42501', null, 'nobody can add themselves to a company');
 select throws_ok($$insert into public.organization_invitations (organization_id, email) values ('10000000-0000-4000-8000-00000000000a', 'buyer-1@example.test')$$, '42501', null, 'nobody can write an invitation directly');
 select pg_temp.sign_in('c1');
-select throws_ok($$select public.register_company('Another', '', '', '')$$, '23514', null, 'an owner of a pending company cannot register another');
+select throws_ok($$select public.save_company(null, '{"name":"Another","summary":"","city":"","country_code":"CN"}')$$, '23514', null, 'an owner of a pending company cannot register another');
 select pg_temp.sign_in('d2');
-select lives_ok($$select public.register_company('精密机械', '', '', '')$$, 'a Chinese name works');
+select lives_ok($$select public.save_company(null, '{"name":"精密机械","summary":"","city":"","country_code":"CN"}')$$, 'a Chinese name works');
 select ok((select slug from public.organizations where name = '精密机械') ~ '^supplier-[0-9a-f]{6}$', 'and gets a usable address');
 select throws_ok($$select private.confirmed_email()$$, '42501', null, 'helpers are not callable');
 

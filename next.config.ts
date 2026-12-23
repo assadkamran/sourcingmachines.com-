@@ -6,6 +6,8 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   cacheComponents: true,
   partialPrefetching: true,
+  // Resized photos kept on disk. The default is half of the free space.
+  images: { maximumDiskCacheSize: 1_000_000_000 },
   experimental: {
     // Photo uploads: 10 MB per file plus form overhead.
     serverActions: { bodySizeLimit: "11mb" },

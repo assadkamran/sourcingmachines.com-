@@ -24,9 +24,14 @@ export default async function BuyerDashboardPage() {
   return (
     <>
       <PageHeading title="Buying">
-        <Link href="/machines" className={buttonStyles("machine")}>
-          Browse machinery
-        </Link>
+        <span className="flex flex-wrap gap-3">
+          <Link href="/buyer/suppliers" className={buttonStyles("outline")}>
+            Your suppliers
+          </Link>
+          <Link href="/machines" className={buttonStyles("machine")}>
+            Browse machinery
+          </Link>
+        </span>
       </PageHeading>
       <div className="grid gap-6">
         <Invitations />

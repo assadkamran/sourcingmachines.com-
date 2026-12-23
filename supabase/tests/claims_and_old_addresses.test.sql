@@ -133,7 +133,7 @@ update public.listings set slug = 'test-a-approved' where slug = 'test-a-third';
 select is(public.current_slug('listing', 'test-a-approved'), null, 'a restored address is current, so it does not redirect');
 select is(public.current_slug('listing', 'test-a-third'), 'test-a-approved', 'and the one in between leads to it');
 select pg_temp.sign_in('d1');
-select public.register_company('Test A', '', '', '');
+select public.save_company(null, '{"name":"Test A","summary":"","city":"","country_code":"CN"}');
 select ok((select o.slug from public.organizations o join public.organization_members m on m.organization_id = o.id where m.user_id = auth.uid()) ~ '^test-a-[0-9a-f]{6}$', 'a new company does not get an old address');
 
 select * from finish();

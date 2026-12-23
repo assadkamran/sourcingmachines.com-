@@ -13,6 +13,8 @@ What protects the site now, what is still open, and which points need the owner.
 | Quote requests | 20 per person a day, 60 messages per person an hour, in the database. |
 | Listings | 50 new per company a day, 12 photos each, in the database. |
 | Uploads | 10 MB, checked by content, at most 60 megapixels. Each photo is re-encoded, which removes location data. Storage itself accepts only JPEG, PNG and WebP up to 5 MB, in the listing's own folder. |
+| Supplier applications | Contact, registration number and address are in a table visitors cannot read. The public page gets email or phone only through a function that checks the owner's switch and the approval. |
+| Supplier files | Private storage, 10 MB, re-encoded pictures or PDF only, in the company's own folder. A visitor reads a file only while the company is approved, the owner asked to show it and an administrator allowed it. Licenses and supporting documents can never be marked public: the database refuses. A file on record cannot be replaced after review. Owners and administrators use links that expire after 15 minutes. PDFs are downloaded, not opened on this site. |
 | Input | Zod on the server for every form, then database constraints. Name and country are required by the database before a request is sent and cannot be cleared afterwards. |
 | Buyer details | A supplier sees name, company and country. The email address is not returned by any page, function or notification a supplier can reach. |
 | Notifications | The queue holds account ids, no addresses or text. Rights are checked again when an email is sent. Emails leave out prices, messages, reasons and the admin's name. |
@@ -28,6 +30,9 @@ What protects the site now, what is still open, and which points need the owner.
 - **No script restriction (CSP `script-src`) yet.** It needs a value per request, which prerendered pages cannot have. React escapes all text people enter.
 - **A buyer can type their own email address into a message or their name.** The site does not block that.
 - **Admin sessions** last as long as other sessions. The code is asked at sign-in, not again later.
+- **PDFs are not scanned for viruses.** The site checks only that a file is a PDF. Administrators see a warning. Add scanning before real suppliers upload.
+- **A confirmed email address proves only that the person reads that mailbox.** The administrator has to judge whether it belongs to the company. Free addresses are not refused.
+- **A private link to a file works for anyone who has it** until it expires.
 - **Admin reading is not logged.** The audit log records changes, not who opened a conversation.
 
 ## Needs a hosted service
@@ -41,7 +46,8 @@ What protects the site now, what is still open, and which points need the owner.
 ## Needs a decision
 
 - How long to keep accounts, quote requests, audit entries and backups. Buyers with quote requests cannot be deleted until this is settled.
-- Privacy policy and terms, with legal review. They must mention that suppliers see the buyer's name, company and country, and that administrators can read conversations.
+- Privacy policy and terms, with legal review. They must mention that suppliers see the buyer's name, company and country, and that administrators can read conversations. They must also describe the visit counting (see Phase 13 in `docs/DECISIONS.md`), and settle whether it needs consent.
+- How long to keep licenses and other company documents, also of rejected applications. The privacy policy must name them.
 - Whether opening a conversation as an administrator should be logged.
 - Whether suppliers get an email for new requests and buyer replies. Only listing decisions and supplier replies send one now.
 - Whether people can turn notifications off. Settle this before real emails are sent.

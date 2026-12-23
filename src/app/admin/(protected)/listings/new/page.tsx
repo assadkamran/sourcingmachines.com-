@@ -1,6 +1,10 @@
 import { ActionForm } from "@/components/forms/action-form";
 import { SelectField } from "@/components/forms/fields";
-import { ListingFields } from "@/components/listings/listing-fields";
+import { EditorTabs } from "@/components/forms/editor-tabs";
+import {
+  ListingFields,
+  listingTabs,
+} from "@/components/listings/listing-fields";
 import { PageHeading, Panel } from "@/components/ui/panels";
 import { createListing } from "@/features/admin/actions";
 import { requireAdmin } from "@/lib/auth/admin";
@@ -21,7 +25,7 @@ export default async function NewListingPage({
   const chosen = suppliers.find(({ id }) => id === wanted)?.id;
 
   return (
-    <>
+    <div className="max-w-3xl">
       <PageHeading
         title="Add listing"
         parent={{ href: "/admin/listings", label: "Listings" }}
@@ -44,9 +48,11 @@ export default async function NewListingPage({
               </option>
             ))}
           </SelectField>
-          <ListingFields supabase={supabase} />
+          <EditorTabs label="Listing" tabs={[...listingTabs]}>
+            <ListingFields supabase={supabase} />
+          </EditorTabs>
         </ActionForm>
       </Panel>
-    </>
+    </div>
   );
 }

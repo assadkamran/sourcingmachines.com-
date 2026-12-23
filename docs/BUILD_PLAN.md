@@ -15,9 +15,11 @@
 | 6 | Hardening and browser tests complete (2026-12-22), local only. Open launch items are listed in `docs/SECURITY.md` |
 | 7 | Complete (2026-12-23), search engine basics |
 | 8 | Complete (2026-12-23), claim links, approval date and old addresses |
-| 12 | Complete (2026-12-23), admin workspace, built before 9 to 11 |
+| 9 | Complete (2026-12-23), supplier applications, profiles, favorites and follows |
+| 12 | Complete (2026-12-23), admin workspace, built before 9 to 11, then redesigned |
+| 13 | Complete (2026-12-23), analytics |
 
-Phases 7, 8 and 12 were published to the public demo site on 2026-12-23. Next: Phase 9. The owner's newer brief is `docs/BLUEPRINT.md`; `docs/GAP_ANALYSIS.md` compares it with the project and holds the order of phases 9 to 15. Before launch: the owner's decisions in `docs/SECURITY.md`, then staging, which is not started; see `docs/STAGING.md`. Technical choices are recorded in `docs/DECISIONS.md`.
+Phases 7, 8, 9, 12, 13 and the product editor were published to the public demo site on 2026-12-23. Sign-up stays closed there until an email service is connected. Next: the rest of Phase 10 (in-app notifications), then Phase 11. The owner's newer brief is `docs/BLUEPRINT.md`; `docs/GAP_ANALYSIS.md` compares it with the project and holds the order of phases 9 to 15. Before launch: the owner's decisions in `docs/SECURITY.md`, then staging, which is not started; see `docs/STAGING.md`. Technical choices are recorded in `docs/DECISIONS.md`.
 
 Build in small phases. Do not ask Claude to generate the whole marketplace in one prompt. Keep every phase local and reviewable.
 
@@ -138,10 +140,29 @@ An admin invites the owner of a company that has none, with a single-use link. S
 
 **Accept when:** only the invited, confirmed address can claim, once, and the company keeps its id, listings, requests and date; the link is stored only as a hash and appears in no log; redirects never reveal a page that is not public.
 
+## Phase 9 — Supplier applications and public profiles
+From the owner's brief of 2026-12-23. It includes favorites and follows from Phase 10.
+
+- A supplier signs up with the company email, confirms it, and fills in a private draft: company, registration number, country, contact person and phone, with optional address, description, links, photos, certificates, awards, license and documents.
+- Draft, pending review, changes requested, approved, rejected and suspended states, with a preview, a list of what is missing, and a message from the administrator.
+- Approval sets the date and opens the seller tools. Each listing still needs its own approval.
+- Public supplier page with what the supplier asked to show and an administrator approved. Buyers can save, follow and ask for a quote.
+- An administrator can require a business license for new applications.
+
+**Accept when:** an unconfirmed email cannot apply; drafts, pending companies, licenses, contact details and unapproved files are private in the pages and in the API; the license rule leaves open applications alone; an approved company cannot publish a listing by itself; a company an administrator prepared is claimed without a second company or moved records.
+
 ## Phase 12 — Admin workspace
 Built before phases 9 to 11 at the owner's request. A sidebar and phone menu, an overview with real figures, what is waiting and recent activity, search and filters on every list, each company's listings and quote requests on its page, and a read-only page of accounts.
 
 **Accept when:** every figure is counted from the database; lists can be searched and filtered; only an administrator with a code can search people; the pages work on a phone and with a keyboard.
+
+## Phase 13 — Analytics
+First-party counts at `/admin/analytics`: visits, searches, machine and supplier views, the way to a quote request, and supplier replies, for a chosen period.
+
+**Accept when:** every figure comes from the database and its rule is on the page; no personal data is stored; only an administrator with a code can read it; details older than 90 days become daily totals.
+
+### Product editor (after Phase 13)
+Built 2026-12-23 at the owner's request: tabs in the listing form, features, and specifications in sections with an HTML view.
 
 ## Instructions for Claude Code sessions
 - Start each phase by inspecting the current project and restating scope. Do not overwrite existing work.

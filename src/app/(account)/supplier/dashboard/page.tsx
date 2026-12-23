@@ -10,6 +10,9 @@ import { getMemberships, requireUser } from "@/lib/auth/session";
 export const metadata = { title: "Selling" };
 
 const nextStep = {
+  draft: "This draft is private. Finish it and send it for review.",
+  changes_requested:
+    "An administrator asked for changes. Open it to see what is needed.",
   pending:
     "An administrator will review this company. Until then it is not public.",
   approved: "This company is public.",
@@ -56,7 +59,11 @@ export default async function SupplierDashboardPage() {
                 className={linkStyles}
               >
                 {company.role === "owner"
-                  ? "Manage company and people"
+                  ? ["draft", "changes_requested", "rejected"].includes(
+                      company.status,
+                    )
+                    ? "Continue your application"
+                    : "Manage company and people"
                   : "View company"}
               </Link>
               {company.status === "approved" && (

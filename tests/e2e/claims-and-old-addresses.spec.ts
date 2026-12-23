@@ -21,7 +21,7 @@ test("an admin makes a company, and its owner claims it with everything in it", 
   const supplier = company("Prepared", []);
   const machine = listing(supplier.id, "Prepared machine");
   await admin.signIn(page.context());
-  await page.goto(`/admin/suppliers/${supplier.id}`);
+  await page.goto(`/admin/suppliers/${supplier.id}?tab=people`);
   const panel = page.locator("section", {
     has: page.getByRole("heading", { name: "Invite the owner" }),
   });
@@ -92,7 +92,7 @@ test("a cancelled claim link stops working", async ({ page, browser }) => {
   ]);
   const supplier = company("Cancelled", []);
   await admin.signIn(page.context());
-  await page.goto(`/admin/suppliers/${supplier.id}`);
+  await page.goto(`/admin/suppliers/${supplier.id}?tab=people`);
   await page.getByLabel("Owner's email").fill(owner.email);
   await page
     .locator("form", { has: page.getByLabel("Owner's email") })
@@ -129,7 +129,7 @@ test("a changed address redirects once, and only to a public page", async ({
   ];
   const visit = (path: string) => request.get(path, { maxRedirects: 0 });
   await admin.signIn(page.context());
-  await page.goto(`/admin/listings/${machine.id}`);
+  await page.goto(`/admin/listings/${machine.id}?tab=links`);
   for (const slug of [second, third]) {
     await page.locator("[name=slug]:visible").fill(slug);
     await page.getByRole("button", { name: "Save details" }).click();

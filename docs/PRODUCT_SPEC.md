@@ -22,10 +22,16 @@ Help international buyers find machinery offered by China-based suppliers and in
 | Submit, withdraw or archive a listing | No | No | Own | Own | All |
 | Publish, reject, suspend or reactivate a listing | No | No | No | No | Yes, with reason |
 | Change the supplier that owns a listing | No | No | No | No | Yes, with reason |
-| Edit a company profile | No | No | No | Own | All |
+| Edit a company profile | No | No | No | Own, not while in review or suspended | All, public fields only |
+| Read application details, licenses and private files | No | No | No | Own | All |
+| Submit or withdraw a company for review | No | No | No | Own | No |
+| Add files and links, and ask to show them publicly | No | No | No | Own | No |
+| Allow a file or link on the public page | No | No | No | No | Yes, a refusal needs a reason |
+| Require a business license for new applications | No | No | No | No | Yes, with reason |
+| Favorite or follow an approved supplier | No | Own list | Own list, except a company they belong to | Same | Not part of the role |
 | Manage company members | No | No | No | Own | All, with reason |
 | Invite the first owner with a claim link | No | No | No | No | Yes, with reason |
-| Approve, reject, suspend or reactivate a supplier | No | No | No | No | Yes, with reason |
+| Approve, request changes from, reject, suspend or reactivate a supplier | No | No | No | No | Yes, with reason |
 | Manage categories | No | No | No | No | Yes |
 | Send an RFQ | No | Yes | Yes, except to a company they belong to | Yes, except to a company they belong to | Not part of the role |
 | Read an RFQ and its conversation | No | Own | Sent to own company | Sent to own company | All, read only |
@@ -64,7 +70,7 @@ Create editable top-level categories and subcategories, not hard-coded category 
 Admin can add, rename, reorder, and deactivate categories. Seed these as examples, then validate with the business owner before launch.
 
 ## Listing fields
-Required: title, category, supplier organization, condition (new/used/refurbished), short description, country/region, publication status. Recommended: manufacturer, model, year, price visibility (quote-only/indicative), currency and indicative price, quantity, machine specifications (structured key/value pairs), images, video URL, lead time, warranty text, origin, and last-updated date. Never infer condition, origin, price, certifications, or availability; supplier must provide them and admin can request evidence.
+Required: title, category, supplier organization, condition (new/used/refurbished), short description, country/region, publication status. Recommended: manufacturer, model, year, price visibility (quote-only/indicative), currency and indicative price, quantity, features (one per line), machine specifications (structured key/value pairs in named sections), images, video URL, lead time, warranty text, origin, and last-updated date. Never infer condition, origin, price, certifications, or availability; supplier must provide them and admin can request evidence.
 
 ## Main flows
 1. Visitor browses/searches, opens a listing, and views supplier profile.
@@ -73,6 +79,14 @@ Required: title, category, supplier organization, condition (new/used/refurbishe
 4. Buyer compares the response and updates RFQ status (open, replied, negotiating, closed, cancelled).
 5. Admin reviews supplier/listing submissions and can approve, reject, suspend or reactivate, always with a reason. Admin can also create a listing for a supplier, which that supplier then owns.
 
+## Supplier application
+- **Before applying:** an account with a confirmed email address. That address becomes the company email.
+- **Required to submit:** company name, registration number, country, contact person's full name and phone number, and a business license when the administrator's setting asked for one at the time the application was started. A draft needs only the name and country.
+- **Optional:** city, region, business address, job title, description, links, factory photos, certificates, awards and supporting documents.
+- **States:** draft, pending (shown as "pending review"), changes requested, approved, rejected, suspended. A pending company is locked; the owner can withdraw it to a draft. After changes requested or a rejection the owner can edit and submit again.
+- **After approval:** the server sets the approval date and the owner can create listings. Name, country and registration number no longer change.
+- **Public page:** name, description, city, region and country, approval date, categories and published listings. Photos, certificates, awards and links appear only when the supplier asked and an administrator approved each one. Email and phone appear only if the owner switches them on. Licenses, supporting documents, the address, the registration number and the contact person are never public.
+
 ## MVP pages
 - `/` home with category discovery, featured approved listings, and clear buyer/supplier CTAs
 - `/machines` search/filter results; `/machines/[slug]` listing detail
@@ -80,11 +94,13 @@ Required: title, category, supplier organization, condition (new/used/refurbishe
 - `/auth/sign-up`, `/auth/sign-in`, password reset
 - `/buyer/dashboard`, `/buyer/rfqs`, `/buyer/rfqs/[id]`
 - `/supplier/onboarding`, `/supplier/dashboard`, `/supplier/listings`, `/supplier/rfqs`, `/supplier/rfqs/[id]`
+- `/supplier/company/[id]` application and company settings, with `/preview`; `/buyer/suppliers` favorites and follows
+- `/admin/suppliers/[id]?tab=application`, `/admin/suppliers/settings`
 - `/admin` moderation dashboard and review queues
 - `/about`, `/contact`, `/privacy`, `/terms`
 
 ## Data entities
-`profiles`, `organizations`, `organization_members`, `categories`, `listings`, `listing_images`, `rfqs`, `rfq_messages_or_quotes`, `favorites` (optional), `admin_audit_events`. Keep role membership and supplier ownership explicit. Use UUIDs, timestamps, slugs, foreign keys, and status enums/check constraints.
+`profiles`, `organizations`, `organization_members`, `categories`, `listings`, `listing_images`, `rfqs`, `rfq_messages_or_quotes`, `organization_details` (private), `organization_files`, `organization_links`, `supplier_settings`, `supplier_favorites`, `supplier_follows`, `admin_audit_events`. Keep role membership and supplier ownership explicit. Use UUIDs, timestamps, slugs, foreign keys, and status enums/check constraints.
 
 ## Non-functional requirements
 - Mobile-first, accessible, clear B2B visual design; English first, leave a path for Chinese/other languages later.

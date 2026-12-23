@@ -10,7 +10,7 @@ export default async function NewSupplierPage() {
   await requireAdmin();
 
   return (
-    <>
+    <div className="max-w-3xl">
       <PageHeading
         title="Add supplier"
         parent={{ href: "/admin/suppliers", label: "Suppliers" }}
@@ -23,6 +23,6 @@ export default async function NewSupplierPage() {
           <SupplierFields />
         </ActionForm>
       </Panel>
-    </>
+    </div>
   );
 }

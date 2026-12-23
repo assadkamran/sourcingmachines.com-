@@ -99,3 +99,32 @@ export function SelectField({
     </Field>
   );
 }
+
+export function CheckField({
+  label,
+  hint,
+  ...input
+}: { label: string; hint?: string; name: string } & Omit<
+  React.ComponentProps<"input">,
+  "id" | "name" | "type"
+>) {
+  const id = useId();
+  return (
+    <div>
+      <label className="inline-flex min-h-11 items-center gap-3 font-semibold">
+        <input
+          {...input}
+          type="checkbox"
+          aria-describedby={describedBy(id, hint)}
+          className="size-5 shrink-0 accent-machine"
+        />
+        {label}
+      </label>
+      {hint && (
+        <p id={`${id}-hint`} className="text-sm text-ink-soft">
+          {hint}
+        </p>
+      )}
+    </div>
+  );
+}

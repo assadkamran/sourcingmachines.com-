@@ -67,13 +67,13 @@ export const claimSchema = z.object({
     ),
 });
 
-// Where to go after sign-in or sign-up. Only pages of this site that need an
+// Where to go after sign-in or sign-up. Only pages of this site that do more with an
 // account, so a crafted link cannot send someone elsewhere. The value can come from
 // a link, a form, a cookie or the account's own data: check it each time it is used.
 export function safeNext(value: unknown): string | null {
   return typeof value === "string" &&
     value.length <= 300 &&
-    /^\/((account|admin|buyer|supplier)(\/[\w-]+)*|machines\/[a-z0-9-]+\/request-quote)$/.test(
+    /^\/((account|admin|buyer|supplier)(\/[\w-]+)*|suppliers\/[a-z0-9-]+|machines\/[a-z0-9-]+\/request-quote)$/.test(
       value,
     )
     ? value

@@ -99,6 +99,7 @@ async function SignUpForm({
           autoComplete="username"
           required
           maxLength={254}
+          hint="To sell, use your official company email. We send a link to confirm it."
         />
         <TextField
           name="password"

@@ -21,7 +21,6 @@ export function AdminMenu() {
       <dialog
         ref={dialogRef}
         aria-label="Admin menu"
-        data-surface="machine"
         onClick={(event) => {
           // The dark area around the menu, or a link in it.
           if (
@@ -30,7 +29,7 @@ export function AdminMenu() {
           )
             close();
         }}
-        className="fixed inset-y-0 right-auto left-0 m-0 h-dvh max-h-none w-72 max-w-[85vw] bg-machine-deep text-white backdrop:bg-ink/60"
+        className="fixed inset-y-0 right-auto left-0 m-0 h-dvh max-h-none w-72 max-w-[85vw] bg-white text-ink backdrop:bg-ink/60"
       >
         <div className="min-h-full px-3 py-4">
           <div className="mb-4 flex items-center justify-between pl-3">
@@ -38,7 +37,7 @@ export function AdminMenu() {
             <button
               type="button"
               onClick={close}
-              className={buttonStyles("onMachine", "px-4")}
+              className={buttonStyles("outline", "px-4")}
             >
               Close
             </button>

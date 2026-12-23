@@ -3,11 +3,14 @@ import {
   activeFilters,
   contains,
   Filters,
+  quietLabel,
+  searchBox,
   textParam,
 } from "@/components/admin/filters";
+import { ListCard, statusTabs, Tabs } from "@/components/admin/workspace";
 import { SelectField, TextField } from "@/components/forms/fields";
 import {
-  formatDate,
+  formatDay,
   linkStyles,
   PageHeading,
   Pager,
@@ -37,6 +40,19 @@ export default async function AdminRfqsPage({
   const supplier = suppliers.data.find(({ id }) => id === params.supplier);
   const filters = activeFilters({ q, status, supplier: supplier?.id });
 
+  const countResults = await Promise.all(
+    rfqStatuses.map((value) =>
+      supabase
+        .from("rfqs")
+        .select("id", { count: "exact", head: true })
+        .eq("status", value),
+    ),
+  );
+  const counts = countResults.map((result) => {
+    if (result.error) throw result.error;
+    return result.count ?? 0;
+  });
+
   let query = supabase
     .from("rfqs")
     .select(
@@ -55,68 +71,75 @@ export default async function AdminRfqsPage({
   return (
     <>
       <PageHeading title="Quote requests" />
-      <Filters path="/admin/rfqs" isActive={Object.keys(filters).length > 0}>
-        <TextField
-          name="q"
-          label="Reference or machine"
-          type="search"
-          defaultValue={q}
+      <ListCard>
+        <Tabs
+          label="Status"
+          className="px-4"
+          tabs={statusTabs("/admin/rfqs", rfqStatuses, status, counts)}
         />
-        <SelectField name="status" label="Status" defaultValue={status ?? ""}>
-          <option value="">Any status</option>
-          {rfqStatuses.map((value) => (
-            <option key={value}>{value}</option>
-          ))}
-        </SelectField>
-        <SelectField
-          name="supplier"
-          label="Supplier"
-          defaultValue={supplier?.id ?? ""}
+        <Filters path="/admin/rfqs" isActive={Object.keys(filters).length > 0}>
+          {status && <input type="hidden" name="status" value={status} />}
+          <TextField
+            name="q"
+            label="Reference or machine"
+            placeholder="Reference or machine"
+            type="search"
+            className={searchBox}
+            defaultValue={q}
+          />
+          <SelectField
+            name="supplier"
+            label="Supplier"
+            className={quietLabel}
+            defaultValue={supplier?.id ?? ""}
+          >
+            <option value="">Any supplier</option>
+            {suppliers.data.map(({ id, name }) => (
+              <option key={id} value={id}>
+                {name}
+              </option>
+            ))}
+          </SelectField>
+        </Filters>
+        <Table
+          label="Quote requests"
+          columns={[
+            "Reference",
+            "Machine",
+            "Supplier",
+            "Sent",
+            "Last message",
+            "Status",
+          ]}
+          isEmpty={data.length === 0}
+          emptyText="No quote requests match."
         >
-          <option value="">Any supplier</option>
-          {suppliers.data.map(({ id, name }) => (
-            <option key={id} value={id}>
-              {name}
-            </option>
+          {data.map((rfq) => (
+            <tr key={rfq.id}>
+              <td>
+                <Link href={`/admin/rfqs/${rfq.id}`} className={linkStyles}>
+                  {rfq.reference}
+                </Link>
+              </td>
+              <td>{rfq.listing_title}</td>
+              <td>{rfq.organizations.name}</td>
+              <td className="whitespace-nowrap">{formatDay(rfq.created_at)}</td>
+              <td className="whitespace-nowrap">
+                {formatDay(rfq.last_message_at)}
+              </td>
+              <td>
+                <Status value={rfq.status} />
+              </td>
+            </tr>
           ))}
-        </SelectField>
-      </Filters>
-      <Table
-        label="Quote requests"
-        columns={[
-          "Reference",
-          "Machine",
-          "Supplier",
-          "Sent (UTC)",
-          "Last message (UTC)",
-          "Status",
-        ]}
-        isEmpty={data.length === 0}
-        emptyText="No quote requests match."
-      >
-        {data.map((rfq) => (
-          <tr key={rfq.id}>
-            <td>
-              <Link href={`/admin/rfqs/${rfq.id}`} className={linkStyles}>
-                {rfq.reference}
-              </Link>
-            </td>
-            <td>{rfq.listing_title}</td>
-            <td>{rfq.organizations.name}</td>
-            <td>{formatDate(rfq.created_at)}</td>
-            <td>{formatDate(rfq.last_message_at)}</td>
-            <td>
-              <Status value={rfq.status} />
-            </td>
-          </tr>
-        ))}
-      </Table>
-      <Pager
-        page={page}
-        total={count ?? 0}
-        path="/admin/rfqs"
-        params={filters}
-      />
+        </Table>
+        <Pager
+          page={page}
+          total={count ?? 0}
+          path="/admin/rfqs"
+          params={filters}
+        />
+      </ListCard>
     </>
   );
 }

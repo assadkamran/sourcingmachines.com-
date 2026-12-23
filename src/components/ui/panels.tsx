@@ -4,9 +4,11 @@ import { buttonStyles } from "@/components/ui/button-styles";
 export function PageHeading({
   title,
   parent,
+  badge,
   children,
 }: {
   title: string;
+  badge?: React.ReactNode;
   parent?: { href: string; label: string };
   children?: React.ReactNode;
 }) {
@@ -21,9 +23,12 @@ export function PageHeading({
             <span aria-hidden="true">/</span>
           </nav>
         )}
-        <h1 className="text-3xl font-bold tracking-tight break-words">
-          {title}
-        </h1>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <h1 className="min-w-0 text-3xl font-bold tracking-tight break-words">
+            {title}
+          </h1>
+          {badge}
+        </div>
       </div>
       {children}
     </div>
@@ -49,20 +54,26 @@ export function Panel({
 }
 
 const tones: Record<string, string> = {
-  approved: "bg-machine text-white",
-  submitted: "bg-signal text-ink",
-  pending: "bg-signal text-ink",
-  open: "bg-signal text-ink",
-  suspended: "bg-red-800 text-white",
-  rejected: "bg-red-800 text-white",
+  approved: "bg-green-100 text-green-900",
+  replied: "bg-green-100 text-green-900",
+  submitted: "bg-amber-100 text-amber-950",
+  pending: "bg-amber-100 text-amber-950",
+  changes_requested: "bg-amber-100 text-amber-950",
+  open: "bg-amber-100 text-amber-950",
+  suspended: "bg-red-100 text-red-900",
+  rejected: "bg-red-100 text-red-900",
 };
+
+// Only companies are "pending".
+export const statusLabel = (value: string) =>
+  value === "pending" ? "pending review" : value.replaceAll("_", " ");
 
 export function Status({ value }: { value: string }) {
   return (
     <span
-      className={`inline-block rounded-sm px-2 py-0.5 text-sm font-semibold capitalize ${tones[value] ?? "bg-line text-ink"}`}
+      className={`inline-block rounded-full px-2.5 py-0.5 text-sm font-semibold whitespace-nowrap first-letter:uppercase ${tones[value] ?? "bg-line text-ink"}`}
     >
-      {value}
+      {statusLabel(value)}
     </span>
   );
 }
@@ -152,6 +163,13 @@ export function Pager({
 
 export const linkStyles =
   "font-semibold underline decoration-line underline-offset-2 hover:decoration-ink";
+
+export function formatDay(value: string): string {
+  return new Intl.DateTimeFormat("en-GB", {
+    dateStyle: "medium",
+    timeZone: "UTC",
+  }).format(new Date(value));
+}
 
 export function formatDate(value: string): string {
   return new Intl.DateTimeFormat("en-GB", {

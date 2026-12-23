@@ -70,9 +70,11 @@ It cannot send real email. Changes to the auth settings or email templates need 
 | `/buyer/dashboard` | Your latest quote requests |
 | `/buyer/rfqs`, `/buyer/rfqs/[id]` | All requests you sent; read, reply, mark as negotiating, close or cancel |
 | `/supplier/rfqs`, `/supplier/rfqs/[id]` | Requests your approved companies received; reply and send quotes |
-| `/supplier/onboarding` | Register a company |
+| `/buyer/suppliers` | Suppliers you saved or follow, and their newest machinery |
+| `/supplier/onboarding` | Start a supplier application |
 | `/supplier/claim` | Take over a company an administrator prepared, with a claim link |
-| `/supplier/dashboard`, `/supplier/company/[id]` | Your companies, their people and requests received |
+| `/supplier/dashboard` | Your companies and requests received |
+| `/supplier/company/[id]` | The application, photos, documents, links and people of a company, with a preview |
 | `/supplier/listings` | Add, edit and submit listings of your approved companies |
 
 ### Admin area
@@ -82,6 +84,8 @@ It cannot send real email. Changes to the auth settings or email templates need 
 1. Open Supabase Studio, then **Authentication > Users > Add user**, and create your account with a strong password and **Auto Confirm User** on.
 2. On the server, run `pnpm admin:grant you@example.com`.
 3. Sign in at http://localhost:3400/auth/sign-in. The first time, scan the picture with an authenticator app and enter its code; after that, every admin sign-in asks for a code. Then `/admin` opens. If the phone is lost, run `pnpm admin:reset-code you@example.com`. Uploaded images load through the site, so port 54321 is not needed for them.
+
+Review an application under **Suppliers**: the **Application** tab has the private details and files, and the **Profile** tab the decision. **Application settings** on the list of suppliers can make a business license required.
 
 To hand a prepared company to its supplier, open it under **Suppliers** and use **Invite the owner**. The link is shown once, lasts 14 days and works only for the email address you enter. The site does not email it, so send it yourself.
 

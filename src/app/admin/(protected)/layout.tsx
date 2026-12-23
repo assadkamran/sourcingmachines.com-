@@ -12,22 +12,22 @@ import { getSession } from "@/lib/auth/session";
 // reads anything.
 export default function AdminLayout({ children }: LayoutProps<"/admin">) {
   return (
-    <div className="flex flex-1 bg-shop">
+    <div className="admin flex flex-1 bg-shop">
       <a
         href="#main"
         className="sr-only z-20 rounded-sm bg-signal px-4 py-3 font-semibold text-ink focus:not-sr-only focus:absolute focus:top-2 focus:left-2"
       >
         Skip to main content
       </a>
-      <div
-        data-surface="machine"
-        className="w-68 shrink-0 bg-machine-deep text-white max-lg:hidden"
+      <aside
+        aria-label="Sidebar"
+        className="w-64 shrink-0 border-r border-line bg-white max-lg:hidden"
       >
         <div className="sticky top-0 max-h-dvh overflow-y-auto px-3 py-5">
           <Link
             href="/admin"
             aria-label="SourcingMachines admin overview"
-            className="mb-7 ml-1 inline-block"
+            className="mb-6 ml-2 inline-block [&>span]:text-[1.1rem]"
           >
             <Wordmark />
           </Link>
@@ -35,10 +35,10 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
             <AdminNav />
           </Suspense>
         </div>
-      </div>
+      </aside>
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="border-b border-line bg-white">
-          <div className="flex min-h-16 items-center gap-x-5 px-5 sm:px-8">
+          <div className="flex min-h-14 items-center gap-x-5 px-5 sm:px-8">
             <Suspense>
               <AdminMenu />
             </Suspense>
@@ -61,7 +61,7 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
           </div>
         </header>
         <main id="main" tabIndex={-1} className="flex-1 outline-none">
-          <div className="mx-auto max-w-[90rem] px-5 py-7 sm:px-8 lg:py-9">
+          <div className="mx-auto max-w-[84rem] px-5 py-6 sm:px-8">
             <Suspense fallback={<p role="status">Loading</p>}>
               {children}
             </Suspense>

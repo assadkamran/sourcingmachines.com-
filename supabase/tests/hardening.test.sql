@@ -18,7 +18,7 @@ select is_empty('select 1 from public.admin_audit_events', 'or the audit log');
 select is((select count(*) from public.profiles), 1::bigint, 'or other profiles');
 select throws_ok($$select public.review_listing('30000000-0000-4000-8000-0000000000b2', 'approved')$$, '42501', null, 'cannot approve a listing');
 select throws_ok($$select * from public.admin_user_emails(array['00000000-0000-4000-8000-0000000000d1'::uuid])$$, '42501', null, 'or read email addresses');
-select throws_ok($$select public.register_company('Sneaky', '', '', '')$$, '42501', null, 'and still cannot start a supplier company');
+select throws_ok($$select public.save_company(null, '{"name":"Sneaky","summary":"","city":"","country_code":"CN"}')$$, '42501', null, 'and still cannot start a supplier company');
 select pg_temp.sign_in('e1');
 select is(public.admin_access(), 'full', 'with the code they are an admin');
 select is((select count(*) from public.rfqs), 2::bigint, 'and can read quote requests');

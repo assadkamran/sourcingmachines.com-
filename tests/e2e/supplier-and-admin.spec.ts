@@ -12,6 +12,7 @@ import {
   sql,
   testTitle,
   totp,
+  unique,
 } from "./support/local";
 
 const decide = async (page: Page, choice: string, reason: string) => {
@@ -45,9 +46,17 @@ test("a supplier registers, gets approved and publishes a listing", async ({
 
   await page.goto("/supplier/onboarding");
   await page.getByLabel("Company name").fill(companyName);
-  await page.getByLabel("City in China").fill("Wuxi");
-  await page.getByRole("button", { name: "Send for review" }).click();
-  await page.waitForURL("**/supplier/dashboard");
+  await page.getByLabel("City").fill("Wuxi");
+  await page.getByLabel("Company registration number").fill(`E2E ${unique()}`);
+  await page.getByLabel("Full name").fill("Olga Owner");
+  await page.getByLabel("Phone number").first().fill("+86 510 1234 5678");
+  await page.getByRole("button", { name: "Save draft and continue" }).click();
+  await page.waitForURL(/\/supplier\/company\/[0-9a-f-]{36}$/);
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.getByRole("button", { name: "Submit for review" }).first().click();
+  await expect(
+    page.getByText("An administrator is reviewing this company"),
+  ).toBeVisible();
   const organization = sql(
     `select id from public.organizations where name = '${companyName}'`,
   );
@@ -66,6 +75,7 @@ test("a supplier registers, gets approved and publishes a listing", async ({
   await page.getByRole("button", { name: "Save draft" }).click();
   await page.waitForURL(/\/supplier\/listings\/[0-9a-f-]{36}$/);
   const id = page.url().split("/").pop()!;
+  await page.getByRole("tab", { name: "Photos" }).click();
   await page.locator("[name=file]:visible").setInputFiles({
     name: "fake.png",
     mimeType: "image/png",
@@ -80,6 +90,7 @@ test("a supplier registers, gets approved and publishes a listing", async ({
     .setInputFiles("public/images/listings/cnc-lathe.webp");
   await photo.getByRole("button", { name: "Upload photo" }).click();
   await expect(page.getByAltText("Test photo")).toBeVisible();
+  await page.getByRole("tab", { name: "General" }).click();
   await page.getByRole("button", { name: "Save and send for review" }).click();
   await expect(
     page.getByText("An administrator will review this listing"),
@@ -98,6 +109,7 @@ test("a supplier registers, gets approved and publishes a listing", async ({
 
   await page.reload();
   await expect(page.getByText("Please add the model")).toBeVisible();
+  await page.getByRole("tab", { name: "General" }).click();
   await page.locator("[name=model]:visible").fill("D-1");
   await page.getByRole("button", { name: "Save and send for review" }).click();
   await expect(

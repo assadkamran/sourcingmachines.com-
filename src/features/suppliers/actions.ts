@@ -2,91 +2,18 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import {
-  type ActionState,
-  failed,
-  invalid,
-  notSaved,
-} from "@/lib/actions/result";
-import { getMemberships, requireUser } from "@/lib/auth/session";
+import { type ActionState, failed, invalid } from "@/lib/actions/result";
+import { requireUser } from "@/lib/auth/session";
 import { claimSchema, invitationSchema } from "@/lib/validation/account";
-import { idSchema, organizationSchema } from "@/lib/validation/admin";
+import { idSchema } from "@/lib/validation/admin";
+import { notOwner, requireOwner } from "./owner";
 
 // Each action checks the person's role in this company, then the database checks
 // it again. Ids bound to a form are input like any other.
 
-async function requireOwner(organizationId: string) {
-  const { supabase } = await requireUser("/supplier/dashboard");
-  const id = idSchema.safeParse(organizationId);
-  const isOwner =
-    id.success &&
-    (await getMemberships()).some(
-      (company) => company.id === id.data && company.role === "owner",
-    );
-  return { supabase, isOwner };
-}
-
-const notOwner: ActionState = {
-  errors: ["Only an owner of this company can do this."],
-};
-
 function done(success: string): ActionState {
   revalidatePath("/", "layout");
   return { success };
-}
-
-export async function registerCompany(
-  _: ActionState,
-  form: FormData,
-): Promise<ActionState> {
-  const { supabase } = await requireUser("/supplier/onboarding");
-  const input = organizationSchema.safeParse(Object.fromEntries(form));
-  if (!input.success) return invalid(input.error);
-  const { name, summary, city, province } = input.data;
-  const { error } = await supabase.rpc("register_company", {
-    name,
-    summary,
-    city: city ?? "",
-    province: province ?? "",
-  });
-  if (error) return failed(error);
-  revalidatePath("/", "layout");
-  redirect("/supplier/dashboard");
-}
-
-export async function saveCompany(
-  organizationId: string,
-  _: ActionState,
-  form: FormData,
-): Promise<ActionState> {
-  const { supabase, isOwner } = await requireOwner(organizationId);
-  if (!isOwner) return notOwner;
-  const input = organizationSchema.safeParse(Object.fromEntries(form));
-  if (!input.success) return invalid(input.error);
-  const { data, error } = await supabase
-    .from("organizations")
-    .update(input.data)
-    .eq("id", organizationId)
-    .select("id")
-    .maybeSingle();
-  if (error) return failed(error);
-  return data ? done("Company saved.") : notSaved;
-}
-
-export async function resubmitCompany(
-  organizationId: string,
-): Promise<ActionState> {
-  const { supabase, isOwner } = await requireOwner(organizationId);
-  if (!isOwner) return notOwner;
-  const { data, error } = await supabase
-    .from("organizations")
-    .update({ status: "pending" })
-    .eq("id", organizationId)
-    .eq("status", "rejected")
-    .select("id")
-    .maybeSingle();
-  if (error) return failed(error);
-  return data ? done("Sent for review.") : notSaved;
 }
 
 export async function inviteMember(

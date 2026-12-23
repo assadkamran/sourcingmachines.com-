@@ -3,11 +3,14 @@ import {
   activeFilters,
   contains,
   Filters,
+  quietLabel,
+  searchBox,
   textParam,
 } from "@/components/admin/filters";
+import { ListCard, statusTabs, Tabs } from "@/components/admin/workspace";
 import { SelectField, TextField } from "@/components/forms/fields";
 import {
-  formatDate,
+  formatDay,
   linkStyles,
   PageHeading,
   Pager,
@@ -46,6 +49,19 @@ export default async function AdminListingsPage({
   if (suppliers.error) throw suppliers.error;
   const category = categories.data.find(({ id }) => id === params.category);
   const supplier = suppliers.data.find(({ id }) => id === params.supplier);
+
+  const countResults = await Promise.all(
+    statuses.map((value) =>
+      supabase
+        .from("listings")
+        .select("id", { count: "exact", head: true })
+        .eq("status", value),
+    ),
+  );
+  const counts = countResults.map((result) => {
+    if (result.error) throw result.error;
+    return result.count ?? 0;
+  });
 
   let query = supabase
     .from("listings")
@@ -95,122 +111,129 @@ export default async function AdminListingsPage({
           Add listing
         </Link>
       </PageHeading>
-      <Filters
-        path="/admin/listings"
-        isActive={Object.keys(filters).length > 0}
-      >
-        <TextField
-          name="q"
-          label="Machine or supplier"
-          type="search"
-          defaultValue={q}
+      <ListCard>
+        <Tabs
+          label="Status"
+          className="px-4"
+          tabs={statusTabs("/admin/listings", statuses, status, counts)}
         />
-        <SelectField name="status" label="Status" defaultValue={status ?? ""}>
-          <option value="">Any status</option>
-          {statuses.map((value) => (
-            <option key={value} value={value}>
-              {value === "approved" ? "approved (published)" : value}
-            </option>
-          ))}
-        </SelectField>
-        <SelectField
-          name="category"
-          label="Category"
-          defaultValue={category?.id ?? ""}
+        <Filters
+          path="/admin/listings"
+          isActive={Object.keys(filters).length > 0}
         >
-          <option value="">Any category</option>
-          {categories.data
-            .filter(({ parent_id }) => !parent_id)
-            .flatMap((parent) => [
-              <option key={parent.id} value={parent.id}>
-                {parent.name}
-              </option>,
-              ...categories.data
-                .filter(({ parent_id }) => parent_id === parent.id)
-                .map(({ id, name }) => (
-                  <option key={id} value={id}>
-                    {`${parent.name}: ${name}`}
-                  </option>
-                )),
-            ])}
-        </SelectField>
-        <SelectField
-          name="condition"
-          label="Condition"
-          defaultValue={condition ?? ""}
+          {status && <input type="hidden" name="status" value={status} />}
+          <TextField
+            name="q"
+            label="Machine or supplier"
+            placeholder="Machine or supplier"
+            type="search"
+            className={searchBox}
+            defaultValue={q}
+          />
+          <SelectField
+            name="category"
+            label="Category"
+            className={quietLabel}
+            defaultValue={category?.id ?? ""}
+          >
+            <option value="">Any category</option>
+            {categories.data
+              .filter(({ parent_id }) => !parent_id)
+              .flatMap((parent) => [
+                <option key={parent.id} value={parent.id}>
+                  {parent.name}
+                </option>,
+                ...categories.data
+                  .filter(({ parent_id }) => parent_id === parent.id)
+                  .map(({ id, name }) => (
+                    <option key={id} value={id}>
+                      {`${parent.name}: ${name}`}
+                    </option>
+                  )),
+              ])}
+          </SelectField>
+          <SelectField
+            name="condition"
+            label="Condition"
+            className={quietLabel}
+            defaultValue={condition ?? ""}
+          >
+            <option value="">Any condition</option>
+            {conditions.map((value) => (
+              <option key={value}>{value}</option>
+            ))}
+          </SelectField>
+          <SelectField
+            name="supplier"
+            label="Supplier"
+            className={quietLabel}
+            defaultValue={supplier?.id ?? ""}
+          >
+            <option value="">Any supplier</option>
+            {suppliers.data.map(({ id, name }) => (
+              <option key={id} value={id}>
+                {name}
+              </option>
+            ))}
+          </SelectField>
+        </Filters>
+        <Table
+          label="Listings"
+          columns={[
+            "Machine",
+            "Supplier",
+            "Category",
+            "Condition",
+            "Updated",
+            "Status",
+          ]}
+          isEmpty={data.length === 0}
+          emptyText="No listings match."
         >
-          <option value="">Any condition</option>
-          {conditions.map((value) => (
-            <option key={value}>{value}</option>
+          {data.map((listing) => (
+            <tr key={listing.id}>
+              <td>
+                <Link
+                  href={`/admin/listings/${listing.id}`}
+                  className={linkStyles}
+                >
+                  {listing.title}
+                </Link>
+                {listing.is_demo && (
+                  <span className="text-sm text-ink-soft"> Demo</span>
+                )}
+                <p className="text-ink-soft">
+                  {[listing.manufacturer, listing.model]
+                    .filter(Boolean)
+                    .join(" ")}
+                </p>
+              </td>
+              <td>
+                <Link
+                  href={`/admin/suppliers/${listing.organizations.id}`}
+                  className={linkStyles}
+                >
+                  {listing.organizations.name}
+                </Link>
+              </td>
+              <td>{listing.categories.name}</td>
+              <td className="capitalize">{listing.condition}</td>
+              <td className="whitespace-nowrap">
+                {formatDay(listing.updated_at)}
+              </td>
+              <td>
+                <Status value={listing.status} />
+              </td>
+            </tr>
           ))}
-        </SelectField>
-        <SelectField
-          name="supplier"
-          label="Supplier"
-          defaultValue={supplier?.id ?? ""}
-        >
-          <option value="">Any supplier</option>
-          {suppliers.data.map(({ id, name }) => (
-            <option key={id} value={id}>
-              {name}
-            </option>
-          ))}
-        </SelectField>
-      </Filters>
-      <Table
-        label="Listings"
-        columns={[
-          "Title",
-          "Supplier",
-          "Category",
-          "Condition",
-          "Updated (UTC)",
-          "Status",
-        ]}
-        isEmpty={data.length === 0}
-        emptyText="No listings match."
-      >
-        {data.map((listing) => (
-          <tr key={listing.id}>
-            <td>
-              <Link
-                href={`/admin/listings/${listing.id}`}
-                className={linkStyles}
-              >
-                {listing.title}
-              </Link>
-              {listing.is_demo && (
-                <span className="text-sm text-ink-soft"> Demo</span>
-              )}
-              <p className="text-ink-soft">
-                {[listing.manufacturer, listing.model]
-                  .filter(Boolean)
-                  .join(" ")}
-              </p>
-            </td>
-            <td>
-              <Link
-                href={`/admin/suppliers/${listing.organizations.id}`}
-                className={linkStyles}
-              >
-                {listing.organizations.name}
-              </Link>
-            </td>
-            <td>{listing.categories.name}</td>
-            <td className="capitalize">{listing.condition}</td>
-            <td>{formatDate(listing.updated_at)}</td>
-            <td>
-              <Status value={listing.status} />
-            </td>
-          </tr>
-        ))}
-      </Table>
-      <Pager
-        page={page}
-        total={count ?? 0}
-        path="/admin/listings"
-        params={filters}
-      />
+        </Table>
+        <Pager
+          page={page}
+          total={count ?? 0}
+          path="/admin/listings"
+          params={filters}
+        />
+      </ListCard>
     </>
   );
 }

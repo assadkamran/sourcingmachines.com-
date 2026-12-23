@@ -16,6 +16,7 @@
 - **`https://preview.sourcingmachines.com` was put online at the owner's request.** It has been public, with no password, since 2026-12-22 at the owner's request, and is marked noindex. It is not the launch.
 - **Path:** CloudPanel site, then an nginx proxy on `127.0.0.1:3401` (`/etc/nginx/sites-enabled/sourcingmachines-preview-gate.conf`), then the app on `127.0.0.1:3402` (`sourcingmachines-preview` systemd service, running as `smpreview`).
 - **Update it** with `scripts/deploy-preview.sh`. Releases are in `/opt/sourcingmachines-preview`.
+- **Saved photos:** the service can write only to `/var/cache/sourcingmachines-preview`, allowed by `/etc/systemd/system/sourcingmachines-preview.service.d/cache.conf`. Resized photos are limited to 1 GB per release. The folder can be emptied; its contents are made again.
 - **Its own database.** Since the owner's request on 2026-12-22 the preview runs the current app with a second Supabase in Docker (`scripts/preview-database.sh`, port 55321, private to the server, own keys in `/opt/sourcingmachines-preview-db`). The development database is never used. New accounts are closed. No emails are sent.
 - **`/admin` is open on the preview** since 2026-12-23, at the owner's request. It is set by a systemd drop-in, so deploys keep it. It has one administrator, separate from the local one, who must use an authenticator code.
 - DNS is managed in Cloudflare.
@@ -189,3 +190,44 @@ The site uses Archivo, stored in `src/app/fonts` under the SIL Open Font License
 - **Needs attention** holds submitted listings, pending suppliers and unanswered quote requests, longest wait first. The wait of a listing or supplier is counted from its last change.
 - **The accounts page only reads.** Membership is changed on the company's page, with a reason, and administrators are still made only on the server. Emails come from `admin_find_people`, which refuses anyone but an administrator with a code.
 - **Audit log search** covers the action and the reason. It does not search by administrator.
+
+## Admin redesign (2026-12-23)
+
+- **Clean and light, at the owner's request.** The class `admin` in `globals.css` changes the colours and sizes there only, so shared parts look right in both places.
+- **One job per tab.** Companies and listings are split into tabs; status and history are always beside them. Lists have status tabs with counts, one search row and the table in one box.
+- **Status labels** became light pills everywhere, also for buyers and suppliers. The listing form has headed groups for suppliers too.
+
+## Phase 13 analytics (2026-12-23)
+
+- **No personal data.** A visit is a random number in the browser tab's session storage, not a cookie. No account, email, IP address or browser details are stored. A search that looks like an email address or telephone number is counted without its text.
+- **Left out:** known robots, and browsers that send Do Not Track or Global Privacy Control. The owner's own visits do count.
+- **Details are kept for 90 days** (`private.analytics_days()`), the owner's choice. Then only totals per day remain. The clean-up runs when a visit is recorded or the page is opened, so it needs no scheduler.
+- **Requests, replies and reviews are not copied.** They are counted from their own tables, so they include the time before counting began.
+- **Anyone can send false visits,** as with any such counter. The site accepts them only from its own pages, limits each address, and the database limits each visit.
+- **Missing:** articles and favorites (not built), which filters are used, and click-through by place on the page.
+- **Before launch:** the privacy page must describe this, and a lawyer should say whether consent is needed.
+
+## Product editor (2026-12-23)
+
+- **One form, several tabs.** All tabs stay on the page, so nothing typed is lost and one button saves them. Photos and owner save on their own. A missing field opens its tab. Suppliers get the same editor.
+- **Specifications have sections.** The section name is stored on each row, so older rows stay valid. Up to 200 rows.
+- **HTML is a way to enter rows, not what is stored.** The browser reads a pasted table and keeps only its text, so a paste cannot run code on the public page. Colours, links and pictures in it are dropped.
+- **Unreadable lines are named and nothing is applied,** instead of dropping them silently.
+- **Features** are plain text, one per line, for sentences that are not a name and a value.
+- **Not built:** variants, documents, related products and a source tab.
+
+## Phase 9 supplier applications (2026-12-23)
+
+- **Two tables for a company.** `organizations` holds what may become public. `organization_details` holds what is private. A mistake in a page cannot show a column the visitor role cannot read.
+- **Changes go through functions** (`save_company`, `submit_company`, `withdraw_company`, `admin_review_company`). They check the role, the state and what is missing. The earlier `register_company` is closed.
+- **A draft needs a name and a country.** The database lists what else is missing, and the page shows that list.
+- **Suppliers choose their country,** China first. Earlier only China was possible.
+- **The license rule is copied to each application when it starts,** so changing it does not affect open ones.
+- **A registration number is unique per country** among companies in review or approved. Spaces, dots, slashes, hyphens and capitals are ignored. An administrator also sees companies with the same number.
+- **Approving a company does not approve its files.** Each file and link has its own decision. Hiding one and asking again means a new review.
+- **Certificates are shown as "provided by the supplier".** The page says that we did not check that they are valid.
+- **After approval** the name, country and registration number stay. Contact details and the description can change without a new review, as before.
+- **Request a quote** on a supplier's page opens the form when there is one machine, otherwise it leads to the list, because every request is about one machine.
+- **Favorites and follows are separate, private lists.** Suppliers and administrators cannot read them. Following sends no message yet.
+- **Companies an administrator prepared** keep working as in Phase 8: the owner claims the same record. Its private details are empty until the owner fills them in.
+- **Not built:** uploads by an administrator for a supplier, editing private details as an administrator, emails about company decisions.

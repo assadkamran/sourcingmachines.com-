@@ -210,8 +210,10 @@ export async function updateOrganization(
   return data ? done("Supplier saved.") : notSaved;
 }
 
+// seenAt is the version on the admin's page, as for listings.
 export async function setOrganizationStatus(
   organizationId: string,
+  seenAt: string,
   _: ActionState,
   form: FormData,
 ): Promise<ActionState> {
@@ -219,18 +221,68 @@ export async function setOrganizationStatus(
   const input = z
     .object({
       id: idSchema,
+      seenAt: z.iso.datetime({ offset: true, local: true }),
       choice: z.enum(organizationActions, { error: "Choose an action" }),
       reason: reasonSchema,
     })
-    .safeParse({ ...Object.fromEntries(form), id: organizationId });
+    .safeParse({ ...Object.fromEntries(form), id: organizationId, seenAt });
   if (!input.success) return invalid(input.error);
 
-  const { error } = await supabase.rpc("admin_set_organization_status", {
+  const { error } = await supabase.rpc("admin_review_company", {
     organization_id: input.data.id,
+    seen_at: input.data.seenAt,
     action: input.data.choice,
     reason: input.data.reason,
   });
   return error ? failed(error) : done("Supplier status changed.");
+}
+
+// Whether one file or link may be shown on the public page.
+export async function reviewItem(
+  itemType: "file" | "link",
+  itemId: string,
+  _: ActionState,
+  form: FormData,
+): Promise<ActionState> {
+  const { supabase } = await requireAdmin();
+  const input = z
+    .object({
+      id: idSchema,
+      itemType: z.enum(["file", "link"]),
+      choice: z.enum(["approve", "refuse"], { error: "Choose a decision" }),
+      reason: z.string().trim().max(2000).default(""),
+    })
+    .refine(({ choice, reason }) => choice === "approve" || reason, {
+      error: "Give the supplier a reason for refusing",
+    })
+    .safeParse({ ...Object.fromEntries(form), id: itemId, itemType });
+  if (!input.success) return invalid(input.error);
+  const { error } = await supabase.rpc("admin_review_item", {
+    item_type: input.data.itemType,
+    item_id: input.data.id,
+    approve: input.data.choice === "approve",
+    reason: input.data.reason,
+  });
+  return error ? failed(error) : done("Decision saved.");
+}
+
+export async function setLicenseRule(
+  _: ActionState,
+  form: FormData,
+): Promise<ActionState> {
+  const { supabase } = await requireAdmin();
+  const input = z
+    .object({
+      choice: z.enum(["required", "optional"], { error: "Choose a rule" }),
+      reason: reasonSchema,
+    })
+    .safeParse(Object.fromEntries(form));
+  if (!input.success) return invalid(input.error);
+  const { error } = await supabase.rpc("admin_require_license", {
+    required: input.data.choice === "required",
+    reason: input.data.reason,
+  });
+  return error ? failed(error) : done("Setting saved.");
 }
 
 export async function setMember(

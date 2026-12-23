@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/types/database";
-import { formatDate } from "@/components/ui/panels";
+import { formatDate, statusLabel } from "@/components/ui/panels";
 
 type AuditEvent = Database["public"]["Tables"]["admin_audit_events"]["Row"];
 
@@ -23,6 +23,7 @@ const kinds: Record<string, string> = {
   category: "Category",
   rfq: "Quote request",
   admin: "Admin account",
+  setting: "Application settings",
 };
 
 // The present name and page of each item in the log.
@@ -76,11 +77,16 @@ export function actorName(
 export function describeEvent(event: AuditEvent): string {
   const action = event.action.replaceAll("_", " ");
   const text = action.charAt(0).toUpperCase() + action.slice(1);
-  const details = event.details as { fields?: string[]; role?: string } | null;
+  const details = event.details as {
+    fields?: string[];
+    role?: string;
+    item?: string;
+  } | null;
   if (event.old_status && event.new_status)
-    return `${text}: ${event.old_status} to ${event.new_status}`;
+    return `${text}: ${statusLabel(event.old_status)} to ${statusLabel(event.new_status)}`;
   if (details?.fields)
     return `${text}: ${details.fields.join(", ").replaceAll("_", " ")}`;
+  if (details?.item) return `${text}: ${details.item}`;
   if (details?.role) return `${text}: ${details.role}`;
   return text;
 }

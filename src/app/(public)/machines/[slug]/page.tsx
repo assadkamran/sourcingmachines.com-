@@ -3,6 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ListingCard } from "@/components/listings/listing-card";
 import { ListingPicture } from "@/components/listings/listing-picture";
+import {
+  FeatureList,
+  SpecificationTables,
+} from "@/components/listings/product-details";
 import { Breadcrumbs } from "@/components/navigation/breadcrumbs";
 import { JsonLd } from "@/components/seo/json-ld";
 import { buttonStyles } from "@/components/ui/button-styles";
@@ -163,6 +167,13 @@ export default async function ListingPage({
             >
               {listing.supplierName}
             </Link>
+            .{" "}
+            <Link
+              href={`/suppliers/${listing.supplierSlug}`}
+              className="underline decoration-line underline-offset-2 hover:decoration-ink"
+            >
+              View supplier profile
+            </Link>
           </p>
           {listing.warranty && (
             <p className="mt-3 max-w-[56ch] break-words whitespace-pre-line">
@@ -196,6 +207,13 @@ export default async function ListingPage({
         </div>
       </div>
 
+      {listing.features.length > 0 && (
+        <section className="page-width pb-12 lg:pb-16">
+          <h2 className="mb-4 text-2xl font-bold tracking-tight">Features</h2>
+          <FeatureList features={listing.features} />
+        </section>
+      )}
+
       {listing.specifications.length > 0 && (
         <section className="bg-shop">
           <div className="page-width py-12 lg:py-16">
@@ -207,17 +225,9 @@ export default async function ListingPage({
                 ? "These figures are part of the fictional demo listing. A real listing would show only what the supplier provided."
                 : "Provided by the supplier. Confirm the details that matter to you before ordering."}
             </p>
-            <dl className="mt-6 divide-y divide-line border-y border-line bg-white">
-              {listing.specifications.map(({ label, value }) => (
-                <div
-                  key={label}
-                  className="flex justify-between gap-4 px-5 py-3 sm:px-6"
-                >
-                  <dt className="text-ink-soft">{label}</dt>
-                  <dd className="text-right font-medium">{value}</dd>
-                </div>
-              ))}
-            </dl>
+            <div className="mt-6">
+              <SpecificationTables items={listing.specifications} />
+            </div>
           </div>
         </section>
       )}

@@ -24,6 +24,10 @@ export function contains(columns: string[], text: string): string {
   return columns.map((column) => `${column}.ilike."${quoted}"`).join(",");
 }
 
+// The label is read aloud but not shown, where the box itself says what it is.
+export const quietLabel = "[&>label]:sr-only sm:w-44";
+export const searchBox = "[&>label]:sr-only col-span-2 sm:min-w-52 sm:flex-1";
+
 export function Filters({
   path,
   isActive,
@@ -37,7 +41,7 @@ export function Filters({
     <form
       role="search"
       action={path}
-      className="mb-5 grid items-end gap-4 rounded-plate border border-line bg-white p-4 sm:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))]"
+      className="grid grid-cols-2 items-end gap-3 border-b border-line p-4 sm:flex sm:flex-wrap"
     >
       {children}
       <div className="flex items-center gap-4">

@@ -7,13 +7,13 @@ Checked on 2026-12-23 against the code, migrations and local database. The brief
 | Section of the brief | State |
 | --- | --- |
 | 1 Product, English only, no payments | Done |
-| 2 Roles and access | Done, except favorites, follows and aggregate counts |
-| 3 Supplier account lifecycle | Partly. Claiming and the approval date were added in Phase 8. Application details and licenses are missing |
+| 2 Roles and access | Done, except aggregate counts of favorites and follows |
+| 3 Supplier account lifecycle | Done in Phases 8 and 9, except archived companies |
 | 4 Data model | Partly, see below |
-| 5 Admin workspace | Mostly. The workspace was added in Phase 12. Articles and analytics are missing |
+| 5 Admin workspace | Mostly. The workspace was added in Phase 12, analytics in Phase 13. Articles are missing |
 | 6 Articles | Missing |
-| 7 Analytics | Missing |
-| 8 Customer flows | Done, except favorites and follows |
+| 7 Analytics | Added in Phase 13, except articles, favorites, filter use and click-through by placement |
+| 8 Customer flows | Done. Favorites and follows were added in Phase 9 |
 | 9 Local development and security | Done locally. Launch items are in `docs/SECURITY.md` |
 | 10 SEO | Basics done in Phase 7, old addresses in Phase 8. Custom SEO text and Merchant Center are missing |
 | 12 Guided decisions | See the table at the end |
@@ -44,10 +44,9 @@ Keep the existing names. Renaming would touch every rule and test for no gain.
 
 ## Missing or inconsistent
 
-- **Application details:** registration number, verified company email, contact person, phone, business address, photos and private license files are not collected.
 - **Archived companies:** there is no `archived` status for a company.
-- **Favorites, follows, in-app notifications:** missing.
-- **Articles, `/insights`, analytics, Merchant Center feed:** missing.
+- **In-app notifications:** missing, also for new machinery of followed suppliers. The page of followed suppliers lists it.
+- **Articles, `/insights`, Merchant Center feed:** missing.
 - **Availability** and custom SEO text on listings: missing.
 - **Quote withdrawal, acceptance and decline:** missing. A changed offer is a new quote.
 - **Public search has no sorting choice.** Newest is always first.
@@ -60,11 +59,11 @@ Each phase is small and leaves existing records, ids and addresses as they are.
 | --- | --- | --- |
 | 7 | Search engine basics | None. Done |
 | 8 | Claim invitations, approval date, redirects from old addresses | Yes. Done |
-| 9 | Supplier application details and private license files | Yes |
-| 10 | Favorites, follows and in-app notifications | Yes |
+| 9 | Supplier application details, private files, public profile, favorites and follows | Yes. Done |
+| 10 | In-app notifications | Yes |
 | 11 | Articles at `/insights`, custom SEO text | Yes |
 | 12 | Done, before 9 to 11: admin workspace with sidebar, needs attention, recent activity, better filters, accounts | Little |
-| 13 | First-party analytics | Yes. Settle how long to keep events first |
+| 13 | Done: first-party analytics, details kept for 90 days | Yes |
 | 14 | Merchant Center preview | Yes. Only for listings with a real public price |
 | 15 | Reports, quote acceptance, CSV import | Yes |
 
@@ -79,9 +78,9 @@ Each phase is small and leaves existing records, ids and addresses as they are.
 | Trust | Approval means "reviewed", and the site says so | Keep. No badges |
 | Lost owner | Admin can add and remove members with a reason | Write down what proof is needed before launch |
 | Reports and blocking | Admin can suspend listings and companies | Report button in Phase 15 |
-| Data retention | Not decided | **Owner decides before launch** |
+| Data retention | Analytics: 90 days, then daily totals. Others not decided | **Owner decides the others before launch** |
 | Catalog import | One listing at a time | CSV with preview when volume needs it |
 | Search | Filters and pages, no sorting | Add sorting later; Phase 12 added filters only |
 | Merchant Center | None | Real prices only. Most listings are quote-only and do not qualify |
-| Analytics | None | Define events and counting rules before any chart |
+| Analytics | Visits, searches, views and requests, with the counting rules on the page | Privacy text needs review before launch |
 | Operations | Local backup only | See `docs/SECURITY.md` and `docs/STAGING.md` |

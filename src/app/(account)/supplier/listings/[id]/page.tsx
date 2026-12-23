@@ -1,7 +1,16 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ActionForm } from "@/components/forms/action-form";
-import { ListingFields } from "@/components/listings/listing-fields";
+import { EditorTabs, TabGroup, TabPanel } from "@/components/forms/editor-tabs";
+import {
+  FeatureList,
+  SpecificationTables,
+} from "@/components/listings/product-details";
+import {
+  ListingFields,
+  listingTabs,
+  listingTabValues,
+} from "@/components/listings/listing-fields";
 import { ListingImages } from "@/components/listings/listing-images";
 import {
   formatDate,
@@ -9,6 +18,7 @@ import {
   PageHeading,
   Panel,
   Status,
+  statusLabel,
 } from "@/components/ui/panels";
 import {
   addOwnImage,
@@ -25,6 +35,7 @@ import {
   formatPrice,
   countryName,
 } from "@/lib/utils/format-listing";
+import type { Specification } from "@/lib/utils/specifications";
 import { idSchema } from "@/lib/validation/admin";
 
 export const metadata = { title: "Listing" };
@@ -52,10 +63,12 @@ const explains: Record<string, string[]> = {
 
 export default async function SupplierListingPage({
   params,
+  searchParams,
 }: PageProps<"/supplier/listings/[id]">) {
   const { supabase } = await requireUser("/supplier/listings");
   const id = idSchema.safeParse((await params).id);
   if (!id.success) notFound();
+  const { tab } = await searchParams;
 
   const [companies, { data: listing, error }, decision] = await Promise.all([
     getMemberships(),
@@ -85,6 +98,31 @@ export default async function SupplierListingPage({
   const setStatus = (status: "draft" | "archived") =>
     changeOwnListingStatus.bind(null, listing.id, status);
 
+  const photos = (
+    <Panel
+      title="Photos"
+      intro={
+        isEditable
+          ? "Use your own photos of this machine. JPEG, PNG or WebP, up to 10 MB each and 12 per listing. The lowest order number is the main photo."
+          : undefined
+      }
+    >
+      <ListingImages
+        supabase={supabase}
+        images={listing.listing_images}
+        actions={
+          isEditable
+            ? {
+                add: addOwnImage.bind(null, listing.id),
+                update: updateOwnImage.bind(null, listing.id),
+                remove: removeOwnImage.bind(null, listing.id),
+              }
+            : undefined
+        }
+      />
+    </Panel>
+  );
+
   return (
     <>
       <PageHeading title={listing.title}>
@@ -108,7 +146,7 @@ export default async function SupplierListingPage({
           <p>
             {isActive
               ? explanations[listing.status]
-              : `${company.name} is ${company.status}, so its listings are hidden and cannot be changed.`}
+              : `${company.name} is ${statusLabel(company.status)}, so its listings are hidden and cannot be changed.`}
           </p>
           {message && (
             <div className="mt-4 border-l-4 border-signal bg-drawing px-4 py-3">
@@ -161,43 +199,45 @@ export default async function SupplierListingPage({
           )}
         </Panel>
 
-        <Panel
-          title="Photos"
-          intro={
-            isEditable
-              ? "Use your own photos of this machine. JPEG, PNG or WebP, up to 10 MB each and 12 per listing. The lowest order number is the main photo."
-              : undefined
-          }
-        >
-          <ListingImages
-            supabase={supabase}
-            images={listing.listing_images}
-            actions={
-              isEditable
-                ? {
-                    add: addOwnImage.bind(null, listing.id),
-                    update: updateOwnImage.bind(null, listing.id),
-                    remove: removeOwnImage.bind(null, listing.id),
-                  }
-                : undefined
-            }
-          />
-        </Panel>
-
-        <Panel title="Details">
-          {isEditable ? (
-            <ActionForm
-              action={updateOwnListing.bind(null, listing.id)}
-              submitLabel="Save draft"
-              submitAlsoLabel="Save and send for review"
-              variant="outline"
-            >
-              <ListingFields supabase={supabase} listing={listing} isSupplier />
-            </ActionForm>
-          ) : (
-            <ListingSummary listing={listing} />
-          )}
-        </Panel>
+        {isEditable ? (
+          <EditorTabs
+            label="Listing"
+            initial={typeof tab === "string" ? tab : undefined}
+            tabs={[
+              ...listingTabs,
+              {
+                value: "photos",
+                label: "Photos",
+                count: listing.listing_images.length,
+              },
+            ]}
+          >
+            <TabGroup values={listingTabValues}>
+              <Panel title="Details">
+                <ActionForm
+                  action={updateOwnListing.bind(null, listing.id)}
+                  submitLabel="Save draft"
+                  submitAlsoLabel="Save and send for review"
+                  variant="outline"
+                >
+                  <ListingFields
+                    supabase={supabase}
+                    listing={listing}
+                    isSupplier
+                  />
+                </ActionForm>
+              </Panel>
+            </TabGroup>
+            <TabPanel value="photos">{photos}</TabPanel>
+          </EditorTabs>
+        ) : (
+          <>
+            {photos}
+            <Panel title="Details">
+              <ListingSummary listing={listing} />
+            </Panel>
+          </>
+        )}
       </div>
     </>
   );
@@ -235,7 +275,6 @@ function ListingSummary({
     { label: "Lead time", value: listing.lead_time },
     { label: "Origin", value: listing.origin },
     { label: "Warranty", value: listing.warranty },
-    ...(listing.specifications as { label: string; value: string }[]),
   ].filter(({ value }) => value);
   return (
     <>
@@ -248,6 +287,17 @@ function ListingSummary({
           </div>
         ))}
       </dl>
+      {listing.features && (
+        <div className="mt-6">
+          <h3 className="mb-2 font-bold">Features</h3>
+          <FeatureList features={listing.features.split("\n")} />
+        </div>
+      )}
+      <div className="mt-6">
+        <SpecificationTables
+          items={listing.specifications as Specification[]}
+        />
+      </div>
     </>
   );
 }

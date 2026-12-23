@@ -8,3 +8,19 @@ export type Supplier = {
   approvedAt: string | null;
   isDemo: boolean;
 };
+
+export type SupplierFile = {
+  id: string;
+  kind: string;
+  title: string;
+  url: string;
+};
+
+// What a supplier may add to its page. All of it was asked for and approved.
+export type SupplierExtras = {
+  photos: SupplierFile[];
+  credentials: SupplierFile[];
+  links: { id: string; platform: string; url: string }[];
+  contact: { email: string | null; phone: string | null } | null;
+  categories: string[];
+};

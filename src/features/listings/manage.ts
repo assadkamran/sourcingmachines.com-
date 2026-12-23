@@ -20,13 +20,16 @@ const BUCKET = "listing-images";
 
 // Re-encoding drops hidden data such as the place a phone took the photo, and
 // refuses files that only look like pictures.
-async function cleanImage(bytes: Uint8Array): Promise<Buffer | null> {
+export async function cleanImage(
+  bytes: Uint8Array,
+  size = 2000,
+): Promise<Buffer | null> {
   try {
     return await sharp(bytes, { limitInputPixels: 60_000_000 })
       .rotate()
       .resize({
-        width: 2000,
-        height: 2000,
+        width: size,
+        height: size,
         fit: "inside",
         withoutEnlargement: true,
       })

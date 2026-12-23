@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { RecordResults } from "@/components/analytics/visit-recorder";
 import { ListingCard } from "@/components/listings/listing-card";
 import { Pagination } from "@/components/listings/pagination";
 import { buttonStyles } from "@/components/ui/button-styles";
@@ -21,11 +22,20 @@ export function ListingResults({
   query,
   categoryName,
 }: ListingResultsProps) {
+  // Only the first page: turning pages is not another search.
+  const record = (
+    <RecordResults
+      shown={listings.map(({ slug }) => slug)}
+      search={page === 1 ? (query ?? "") : ""}
+      total={total}
+    />
+  );
   const scope = `${query ? ` for “${query}”` : ""}${categoryName ? ` in ${categoryName}` : ""}`;
 
   if (listings.length === 0) {
     return (
       <div className="rounded-plate border border-line bg-shop px-6 py-10 sm:px-10">
+        {record}
         <p role="status" className="sr-only">
           No listings{scope}
         </p>
@@ -43,6 +53,7 @@ export function ListingResults({
 
   return (
     <>
+      {record}
       <p role="status" className="sr-only">
         {total} {total === 1 ? "listing" : "listings"}
         {scope}

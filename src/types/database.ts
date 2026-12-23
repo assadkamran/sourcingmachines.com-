@@ -195,6 +195,7 @@ export type Database = {
           created_at: string;
           currency: string | null;
           description: string;
+          features: string;
           id: string;
           indicative_price: number | null;
           is_demo: boolean;
@@ -227,6 +228,7 @@ export type Database = {
           created_at?: string;
           currency?: string | null;
           description: string;
+          features?: string;
           id?: string;
           indicative_price?: number | null;
           is_demo?: boolean;
@@ -258,6 +260,7 @@ export type Database = {
           created_at?: string;
           currency?: string | null;
           description?: string;
+          features?: string;
           id?: string;
           indicative_price?: number | null;
           is_demo?: boolean;
@@ -341,6 +344,117 @@ export type Database = {
           },
         ];
       };
+      organization_details: {
+        Row: {
+          business_address: string | null;
+          company_email: string | null;
+          company_email_verified_at: string | null;
+          contact_name: string | null;
+          contact_phone: string | null;
+          contact_role: string | null;
+          created_at: string;
+          license_required: boolean;
+          organization_id: string;
+          registration_key: string | null;
+          registration_number: string | null;
+          show_email: boolean;
+          show_phone: boolean;
+          submitted_at: string | null;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          business_address?: string | null;
+          company_email?: string | null;
+          company_email_verified_at?: string | null;
+          contact_name?: string | null;
+          contact_phone?: string | null;
+          contact_role?: string | null;
+          created_at?: string;
+          license_required?: boolean;
+          organization_id: string;
+          registration_key?: never;
+          registration_number?: string | null;
+          show_email?: boolean;
+          show_phone?: boolean;
+          submitted_at?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          business_address?: string | null;
+          company_email?: string | null;
+          company_email_verified_at?: string | null;
+          contact_name?: string | null;
+          contact_phone?: string | null;
+          contact_role?: string | null;
+          created_at?: string;
+          license_required?: boolean;
+          organization_id?: string;
+          registration_key?: never;
+          registration_number?: string | null;
+          show_email?: boolean;
+          show_phone?: boolean;
+          submitted_at?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "organization_details_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: true;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      organization_files: {
+        Row: {
+          created_at: string;
+          id: string;
+          kind: string;
+          organization_id: string;
+          path: string;
+          review_note: string | null;
+          review_status: string;
+          reviewed_at: string | null;
+          title: string;
+          wants_public: boolean;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          kind: string;
+          organization_id: string;
+          path: string;
+          review_note?: string | null;
+          review_status?: string;
+          reviewed_at?: string | null;
+          title: string;
+          wants_public?: boolean;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          kind?: string;
+          organization_id?: string;
+          path?: string;
+          review_note?: string | null;
+          review_status?: string;
+          reviewed_at?: string | null;
+          title?: string;
+          wants_public?: boolean;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "organization_files_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       organization_invitations: {
         Row: {
           created_at: string;
@@ -380,6 +494,51 @@ export type Database = {
           },
           {
             foreignKeyName: "organization_invitations_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      organization_links: {
+        Row: {
+          created_at: string;
+          id: string;
+          organization_id: string;
+          platform: string;
+          review_note: string | null;
+          review_status: string;
+          reviewed_at: string | null;
+          url: string;
+          wants_public: boolean;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          organization_id: string;
+          platform: string;
+          review_note?: string | null;
+          review_status?: string;
+          reviewed_at?: string | null;
+          url: string;
+          wants_public?: boolean;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          organization_id?: string;
+          platform?: string;
+          review_note?: string | null;
+          review_status?: string;
+          reviewed_at?: string | null;
+          url?: string;
+          wants_public?: boolean;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "organization_links_organization_id_fkey";
             columns: ["organization_id"];
             isOneToOne: false;
             referencedRelation: "organizations";
@@ -636,12 +795,103 @@ export type Database = {
           },
         ];
       };
+      supplier_favorites: {
+        Row: {
+          created_at: string;
+          organization_id: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          organization_id: string;
+          user_id?: string;
+        };
+        Update: {
+          created_at?: string;
+          organization_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "supplier_favorites_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "supplier_favorites_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      supplier_follows: {
+        Row: {
+          created_at: string;
+          organization_id: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          organization_id: string;
+          user_id?: string;
+        };
+        Update: {
+          created_at?: string;
+          organization_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "supplier_follows_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "supplier_follows_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      supplier_settings: {
+        Row: {
+          id: boolean;
+          license_required: boolean;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          id?: boolean;
+          license_required?: boolean;
+          updated_at?: string;
+        };
+        Update: {
+          id?: boolean;
+          license_required?: boolean;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: {
       [_ in never]: never;
     };
     Functions: {
       admin_access: { Args: Record<PropertyKey, never>; Returns: string };
+      admin_analytics: {
+        Args: { from_day: string; to_day: string };
+        Returns: Json;
+      };
       admin_cancel_owner_invite: {
         Args: { organization_id: string; reason: string };
         Returns: undefined;
@@ -676,6 +926,28 @@ export type Database = {
       };
       admin_remove_member: {
         Args: { organization_id: string; reason: string; user_id: string };
+        Returns: undefined;
+      };
+      admin_require_license: {
+        Args: { reason: string; required: boolean };
+        Returns: undefined;
+      };
+      admin_review_company: {
+        Args: {
+          action: string;
+          organization_id: string;
+          reason: string;
+          seen_at: string;
+        };
+        Returns: undefined;
+      };
+      admin_review_item: {
+        Args: {
+          approve: boolean;
+          item_id: string;
+          item_type: string;
+          reason: string;
+        };
         Returns: undefined;
       };
       admin_review_listing: {
@@ -740,6 +1012,14 @@ export type Database = {
         Returns: undefined;
       };
       claim_company: { Args: { code: string }; Returns: string };
+      company_contact: {
+        Args: { organization_id: string };
+        Returns: {
+          email: string;
+          phone: string;
+        }[];
+      };
+      company_gaps: { Args: { organization_id: string }; Returns: string[] };
       company_people: {
         Args: { organization_id: string };
         Returns: {
@@ -782,6 +1062,24 @@ export type Database = {
           member_role: Database["public"]["Enums"]["member_role"];
         }[];
       };
+      record_page_view: {
+        Args: {
+          came_from?: string;
+          device_kind?: string;
+          page_path: string;
+          visit: string;
+        };
+        Returns: undefined;
+      };
+      record_results: {
+        Args: {
+          search?: string;
+          shown: string[];
+          total?: number;
+          visit: string;
+        };
+        Returns: undefined;
+      };
       register_company: {
         Args: { city: string; name: string; province: string; summary: string };
         Returns: string;
@@ -821,6 +1119,15 @@ export type Database = {
           new_status: string;
         }[];
       };
+      save_company: {
+        Args: { input: Json; organization_id: string };
+        Returns: string;
+      };
+      submit_company: { Args: { organization_id: string }; Returns: undefined };
+      withdraw_company: {
+        Args: { organization_id: string };
+        Returns: undefined;
+      };
     };
     Enums: {
       account_intent: "buyer" | "supplier";
@@ -833,7 +1140,13 @@ export type Database = {
         | "suspended"
         | "archived";
       member_role: "owner" | "member";
-      organization_status: "pending" | "approved" | "rejected" | "suspended";
+      organization_status:
+        | "draft"
+        | "pending"
+        | "changes_requested"
+        | "approved"
+        | "rejected"
+        | "suspended";
       price_visibility: "quote_only" | "indicative";
       rfq_message_kind: "message" | "quote";
       rfq_party: "buyer" | "supplier";
@@ -976,7 +1289,14 @@ export const Constants = {
         "archived",
       ],
       member_role: ["owner", "member"],
-      organization_status: ["pending", "approved", "rejected", "suspended"],
+      organization_status: [
+        "draft",
+        "pending",
+        "changes_requested",
+        "approved",
+        "rejected",
+        "suspended",
+      ],
       price_visibility: ["quote_only", "indicative"],
       rfq_message_kind: ["message", "quote"],
       rfq_party: ["buyer", "supplier"],

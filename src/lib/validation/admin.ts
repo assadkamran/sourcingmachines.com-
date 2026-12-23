@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { SPECIFICATION_LIMITS, stripBullet } from "@/lib/utils/specifications";
 
 // Before the server makes it smaller. Keep bodySizeLimit in next.config.ts above it.
 export const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
@@ -54,32 +55,63 @@ export const idSchema = z.uuid("Choose an item from the list");
 
 export const reasonSchema = required("Reason", 2000);
 
-// One "Label: value" per line.
+// The editor sends the rows as JSON.
 const specifications = z
   .string()
-  .default("")
+  .default("[]")
   .transform((text, context) => {
-    const lines = text.split("\n").filter((line) => line.trim());
-    if (lines.length > 40) {
-      context.addIssue("Use at most 40 specifications");
+    try {
+      return JSON.parse(text) as unknown;
+    } catch {
+      context.addIssue("Reload the page and enter the specifications again");
       return z.NEVER;
     }
-    return lines.map((line) => {
-      const [label = "", ...rest] = line.split(":");
-      const item = { label: label.trim(), value: rest.join(":").trim() };
+  })
+  .pipe(
+    z
+      .array(
+        z.object({
+          section: z
+            .string()
+            .trim()
+            .max(
+              SPECIFICATION_LIMITS.section,
+              `Section name is longer than ${SPECIFICATION_LIMITS.section} characters`,
+            )
+            .default(""),
+          label: z.string().trim(),
+          value: z.string().trim(),
+        }),
+      )
+      .max(
+        SPECIFICATION_LIMITS.rows,
+        `Use at most ${SPECIFICATION_LIMITS.rows} specifications`,
+      ),
+  )
+  .transform((rows, context) =>
+    rows.map(({ section, label, value }) => {
+      const name = (label || value).slice(0, 60);
+      if (!label || !value)
+        context.addIssue(`Specification "${name}" needs a name and a value`);
       if (
-        !item.label ||
-        !item.value ||
-        item.label.length > 80 ||
-        item.value.length > 200
-      ) {
+        label.length > SPECIFICATION_LIMITS.label ||
+        value.length > SPECIFICATION_LIMITS.value
+      )
         context.addIssue(
-          `Write each specification as "Label: value". Check: ${line.trim().slice(0, 60)}`,
+          `Specification "${name}" is too long. A name can have ${SPECIFICATION_LIMITS.label} characters and a value ${SPECIFICATION_LIMITS.value}`,
         );
-      }
-      return item;
-    });
-  });
+      return section ? { section, label, value } : { label, value };
+    }),
+  );
+
+// One feature per line. Bullets from a pasted list are dropped.
+const features = z
+  .string()
+  .default("")
+  .transform((text) =>
+    text.split("\n").map(stripBullet).filter(Boolean).join("\n"),
+  )
+  .pipe(z.string().max(10000, "Features are longer than 10000 characters"));
 
 export const listingSchema = z
   .object({
@@ -112,6 +144,7 @@ export const listingSchema = z
       (value) => value === null || /^https:\/\/\S+$/.test(value),
       "Video link must start with https://",
     ),
+    features,
     specifications,
     search_terms: z.string().trim().max(500).default(""),
   })
@@ -187,6 +220,7 @@ export const listingActions = [
 ] as const;
 export const organizationActions = [
   "approve",
+  "request_changes",
   "reject",
   "suspend",
   "reactivate",

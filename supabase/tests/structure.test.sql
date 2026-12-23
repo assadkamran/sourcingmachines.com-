@@ -10,7 +10,14 @@ select is(
   (select string_agg(distinct table_name::text, ',' order by table_name::text) from information_schema.role_table_grants
     where grantee = 'anon' and table_schema = 'public'),
   'categories,listing_images,listings,organizations',
-  'visitors can reach only the four public tables');
+  'visitors can read only the four public tables in full');
+select is(
+  (select string_agg(table_name || '.' || column_name, ',' order by table_name::text, column_name::text)
+    from information_schema.column_privileges
+    where grantee = 'anon' and table_schema = 'public' and table_name like 'organization\_%'),
+  'organization_files.created_at,organization_files.id,organization_files.kind,organization_files.organization_id,organization_files.path,organization_files.title,'
+  || 'organization_links.created_at,organization_links.id,organization_links.organization_id,organization_links.platform,organization_links.url',
+  'and of supplier files and links only what a public page shows');
 select is_empty(
   $$select table_name, privilege_type from information_schema.column_privileges
     where grantee = 'anon' and table_schema in ('public', 'private') and privilege_type <> 'SELECT'$$,
@@ -28,7 +35,7 @@ select is_empty(
 select is(
   (select string_agg(p.proname::text, ',' order by p.proname::text) from pg_proc p where p.pronamespace = 'public'::regnamespace
     and has_function_privilege('anon', p.oid, 'execute')),
-  'current_slug,listing_filter_options', 'visitors can call only the search filter and old address functions');
+  'company_contact,current_slug,listing_filter_options,record_page_view,record_results', 'visitors can call only the search filter, old address, public contact and visit counting functions');
 select is_empty(
   $$select p.proname from pg_proc p where p.pronamespace in ('public'::regnamespace, 'private'::regnamespace)
     and p.prosecdef and not coalesce(p.proconfig::text like '%search_path=%', false)$$,
@@ -51,6 +58,20 @@ select throws_ok(
 select throws_ok(
   $$update public.listings set specifications = '{}' where slug = 'test-a-draft'$$, '23514', null,
   'specifications must be a list');
+select lives_ok(
+  $$update public.listings set features = 'One' || chr(10) || 'Two', specifications =
+    '[{"section":"Optics","label":"Camera","value":"12 MP"},{"label":"Weight","value":"7 kg"}]' where slug = 'test-a-draft'$$,
+  'specifications can have a section');
+select throws_ok(
+  $$update public.listings set specifications = '[{"section":"","label":"a","value":"b"}]' where slug = 'test-a-draft'$$, '23514', null,
+  'a section name cannot be empty');
+select throws_ok(
+  $$update public.listings set specifications = '[{"section":5,"label":"a","value":"b"}]' where slug = 'test-a-draft'$$, '23514', null,
+  'a section name must be text');
+select throws_ok(
+  $$update public.listings set specifications =
+    (select jsonb_agg('{"label":"a","value":"b"}'::jsonb) from generate_series(1, 201)) where slug = 'test-a-draft'$$, '23514', null,
+  'at most 200 specifications');
 select throws_ok(
   $$update public.listings set video_url = 'javascript:alert(1)' where slug = 'test-a-draft'$$, '23514', null,
   'video links must be https');

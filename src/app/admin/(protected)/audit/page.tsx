@@ -10,8 +10,11 @@ import {
   activeFilters,
   contains,
   Filters,
+  quietLabel,
+  searchBox,
   textParam,
 } from "@/components/admin/filters";
+import { ListCard } from "@/components/admin/workspace";
 import { SelectField, TextField } from "@/components/forms/fields";
 import {
   formatDate,
@@ -75,64 +78,73 @@ export default async function AdminAuditPage({
   return (
     <>
       <PageHeading title="Audit log" />
-      <Filters path="/admin/audit" isActive={Object.keys(filters).length > 0}>
-        <TextField
-          name="q"
-          label="Action or reason"
-          type="search"
-          defaultValue={q}
+      <ListCard>
+        <Filters path="/admin/audit" isActive={Object.keys(filters).length > 0}>
+          <TextField
+            name="q"
+            label="Action or reason"
+            placeholder="Action or reason"
+            className={searchBox}
+            type="search"
+            defaultValue={q}
+          />
+          <SelectField
+            className={quietLabel}
+            name="kind"
+            label="About"
+            defaultValue={kind ?? ""}
+          >
+            <option value="">Everything</option>
+            {kinds.map(({ value, label }) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </SelectField>
+          <TextField
+            name="from"
+            label="From (UTC)"
+            type="date"
+            defaultValue={from}
+          />
+          <TextField name="to" label="To (UTC)" type="date" defaultValue={to} />
+        </Filters>
+        <Table
+          label="Audit log"
+          columns={["When (UTC)", "Who", "Item", "Action", "Reason"]}
+          isEmpty={data.length === 0}
+          emptyText="Nothing recorded matches."
+        >
+          {data.map((event) => {
+            const item = items.get(event.entity_id);
+            return (
+              <tr key={event.id}>
+                <td className="whitespace-nowrap">
+                  {formatDate(event.created_at)}
+                </td>
+                <td className="break-all">{actorName(event, emails)}</td>
+                <td>
+                  {item?.href ? (
+                    <Link href={item.href} className={linkStyles}>
+                      {item.name}
+                    </Link>
+                  ) : (
+                    item?.name
+                  )}
+                </td>
+                <td>{describeEvent(event)}</td>
+                <td className="break-words">{event.reason}</td>
+              </tr>
+            );
+          })}
+        </Table>
+        <Pager
+          page={page}
+          total={count ?? 0}
+          path="/admin/audit"
+          params={filters}
         />
-        <SelectField name="kind" label="About" defaultValue={kind ?? ""}>
-          <option value="">Everything</option>
-          {kinds.map(({ value, label }) => (
-            <option key={value} value={value}>
-              {label}
-            </option>
-          ))}
-        </SelectField>
-        <TextField
-          name="from"
-          label="From (UTC)"
-          type="date"
-          defaultValue={from}
-        />
-        <TextField name="to" label="To (UTC)" type="date" defaultValue={to} />
-      </Filters>
-      <Table
-        label="Audit log"
-        columns={["When (UTC)", "Who", "Item", "Action", "Reason"]}
-        isEmpty={data.length === 0}
-        emptyText="Nothing recorded matches."
-      >
-        {data.map((event) => {
-          const item = items.get(event.entity_id);
-          return (
-            <tr key={event.id}>
-              <td className="whitespace-nowrap">
-                {formatDate(event.created_at)}
-              </td>
-              <td className="break-all">{actorName(event, emails)}</td>
-              <td>
-                {item?.href ? (
-                  <Link href={item.href} className={linkStyles}>
-                    {item.name}
-                  </Link>
-                ) : (
-                  item?.name
-                )}
-              </td>
-              <td>{describeEvent(event)}</td>
-              <td className="break-words">{event.reason}</td>
-            </tr>
-          );
-        })}
-      </Table>
-      <Pager
-        page={page}
-        total={count ?? 0}
-        path="/admin/audit"
-        params={filters}
-      />
+      </ListCard>
     </>
   );
 }

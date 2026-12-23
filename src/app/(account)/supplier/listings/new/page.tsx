@@ -2,7 +2,11 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ActionForm } from "@/components/forms/action-form";
 import { SelectField } from "@/components/forms/fields";
-import { ListingFields } from "@/components/listings/listing-fields";
+import { EditorTabs } from "@/components/forms/editor-tabs";
+import {
+  ListingFields,
+  listingTabs,
+} from "@/components/listings/listing-fields";
 import { linkStyles, PageHeading, Panel } from "@/components/ui/panels";
 import { createOwnListing } from "@/features/suppliers/listing-actions";
 import { getMemberships, requireUser } from "@/lib/auth/session";
@@ -57,7 +61,9 @@ export default async function NewSupplierListingPage({
                 <p>Company: {selected.name}</p>
               </>
             )}
-            <ListingFields supabase={supabase} isSupplier />
+            <EditorTabs label="Listing" tabs={[...listingTabs]}>
+              <ListingFields supabase={supabase} isSupplier />
+            </EditorTabs>
           </ActionForm>
         </Panel>
       </div>

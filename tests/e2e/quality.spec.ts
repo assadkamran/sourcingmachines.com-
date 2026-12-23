@@ -78,6 +78,9 @@ async function conversation() {
   const supplier = company("Supplier", [seller]);
   const machine = listing(supplier.id, "Router");
   const draft = listing(supplier.id, "Draft", "draft");
+  sql(
+    `insert into public.organization_links (organization_id, platform, url, wants_public) values ('${supplier.id}', 'website', 'https://supplier.example/', true)`,
+  );
   await buyer.api.from("rfqs").insert({
     listing_id: machine.id,
     quantity: 1,
@@ -108,30 +111,41 @@ test("accessibility and phone width: buyer", async ({ page }) => {
     "/auth/new-password",
     "/buyer/dashboard",
     "/buyer/rfqs",
+    "/buyer/suppliers",
     `/buyer/rfqs/${rfq}`,
     `/machines/${machine.slug}/request-quote`,
   ])
     await check(page, path);
 });
 
-test("accessibility and phone width: supplier", async ({ page }) => {
-  const { seller, supplier, draft, rfq } = await conversation();
-  await seller.signIn(page.context());
-  for (const path of [
+type Records = Awaited<ReturnType<typeof conversation>>;
+
+const supplierPages: Record<string, (records: Records) => string[]> = {
+  "supplier work": ({ draft, rfq }) => [
     "/supplier/dashboard",
     "/supplier/rfqs",
     `/supplier/rfqs/${rfq}`,
     "/supplier/listings",
     "/supplier/listings/new",
     `/supplier/listings/${draft.id}`,
+    `/supplier/listings/${draft.id}?tab=specifications`,
+  ],
+  "supplier company": ({ supplier }) => [
     `/supplier/company/${supplier.id}`,
-  ])
-    await check(page, path);
-});
+    `/supplier/company/${supplier.id}?tab=files`,
+    `/supplier/company/${supplier.id}?tab=links`,
+    `/supplier/company/${supplier.id}/preview`,
+  ],
+};
+for (const [group, paths] of Object.entries(supplierPages))
+  test(`accessibility and phone width: ${group}`, async ({ page }) => {
+    const records = await conversation();
+    await records.seller.signIn(page.context());
+    for (const path of paths(records)) await check(page, path);
+  });
 
-test("accessibility and phone width: admin", async ({ page }) => {
-  const [{ supplier, draft, rfq }, admin, newcomer] = await Promise.all([
-    conversation(),
+test("accessibility and phone width: admin lists", async ({ page }) => {
+  const [admin, newcomer] = await Promise.all([
     person("a11yadmin", { admin: "with code" }),
     person("a11ynew", { admin: "password only" }),
   ]);
@@ -140,18 +154,44 @@ test("accessibility and phone width: admin", async ({ page }) => {
   await admin.signIn(page.context());
   for (const path of [
     "/admin",
+    "/admin/analytics",
     "/admin/listings",
-    `/admin/listings/${draft.id}`,
     "/admin/suppliers",
-    `/admin/suppliers/${supplier.id}`,
     "/admin/categories",
     "/admin/rfqs",
-    `/admin/rfqs/${rfq}`,
-    "/admin/audit",
     "/admin/accounts",
+    "/admin/audit",
   ])
     await check(page, path);
 });
+
+const adminPages: Record<string, (records: Records) => string[]> = {
+  "admin listings": ({ draft, rfq }) => [
+    `/admin/listings/${draft.id}`,
+    `/admin/listings/${draft.id}?tab=specifications`,
+    `/admin/listings/${draft.id}?tab=photos`,
+    `/admin/listings/${draft.id}?tab=owner`,
+    `/admin/rfqs/${rfq}`,
+    "/admin/listings/new",
+    "/admin/categories/new",
+  ],
+  "admin suppliers": ({ supplier }) => [
+    `/admin/suppliers/${supplier.id}`,
+    `/admin/suppliers/${supplier.id}?tab=application`,
+    `/admin/suppliers/${supplier.id}?tab=requests`,
+    `/admin/suppliers/${supplier.id}?tab=people`,
+    "/admin/suppliers/settings",
+  ],
+};
+for (const [group, paths] of Object.entries(adminPages))
+  test(`accessibility and phone width: ${group}`, async ({ page }) => {
+    const [records, admin] = await Promise.all([
+      conversation(),
+      person("a11yrecords", { admin: "with code" }),
+    ]);
+    await admin.signIn(page.context());
+    for (const path of paths(records)) await check(page, path);
+  });
 
 test("the quote form works with the keyboard alone and announces errors", async ({
   page,
@@ -221,6 +261,7 @@ test("without a database every page explains itself, and nobody looks signed out
     "/account",
     "/buyer/dashboard",
     "/buyer/rfqs",
+    "/buyer/suppliers",
     "/supplier/listings",
     "/admin",
   ]) {

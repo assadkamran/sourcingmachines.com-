@@ -53,6 +53,51 @@
   }
 }
 
+/* The admin area: the same names with quieter colours and smaller text, so shared
+   parts fit a page full of work. */
+.admin {
+  --color-shop: #f5f6f7;
+  --color-drawing: #fafbfb;
+  --color-line: #e2e5e7;
+  --color-ink: #1b2023;
+  --color-ink-soft: #566066;
+  --text-sm: 0.8125rem;
+  --text-base: 0.9375rem;
+  --text-lg: 1rem;
+  --text-xl: 1.0625rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 1.5rem;
+  --radius-plate: 0.5rem;
+
+  color: var(--color-ink);
+  font-size: var(--text-base);
+
+  h1,
+  h2 {
+    font-stretch: 100%;
+  }
+
+  table a {
+    text-decoration-color: transparent;
+  }
+
+  @media (width >= 64rem) and (pointer: fine) {
+    .h-11 {
+      height: 2.375rem;
+    }
+
+    .min-h-11 {
+      min-height: 2.375rem;
+    }
+  }
+}
+
+.list-card > [role="region"],
+.list-card > p {
+  border-width: 0;
+  background: none;
+}
+
 @utility page-width {
   margin-inline: auto;
   width: 100%;

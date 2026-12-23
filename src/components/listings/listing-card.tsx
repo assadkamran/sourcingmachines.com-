@@ -49,8 +49,8 @@ export function ListingCard({
         <p className="mt-1 text-ink-soft">{formatMake(listing)}</p>
 
         <dl className="mt-4 divide-y divide-line border-y border-line text-[0.9375rem]">
-          {details.map(({ label, value }) => (
-            <div key={label} className="flex justify-between gap-4 py-2">
+          {details.map(({ label, value }, index) => (
+            <div key={index} className="flex justify-between gap-4 py-2">
               <dt className="shrink-0 text-ink-soft">{label}</dt>
               <dd className="text-right font-medium">{value}</dd>
             </div>
