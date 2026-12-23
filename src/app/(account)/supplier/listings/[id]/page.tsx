@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { MarkRead } from "@/components/notifications/read";
 import { notFound } from "next/navigation";
 import { ActionForm } from "@/components/forms/action-form";
 import { EditorTabs, TabGroup, TabPanel } from "@/components/forms/editor-tabs";
@@ -125,6 +126,7 @@ export default async function SupplierListingPage({
 
   return (
     <>
+      <MarkRead record={listing.id} side="supplier" />
       <PageHeading title={listing.title}>
         <span className="flex flex-wrap items-center gap-4">
           {isActive && listing.status === "approved" && (

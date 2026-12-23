@@ -231,3 +231,15 @@ The site uses Archivo, stored in `src/app/fonts` under the SIL Open Font License
 - **Favorites and follows are separate, private lists.** Suppliers and administrators cannot read them. Following sends no message yet.
 - **Companies an administrator prepared** keep working as in Phase 8: the owner claims the same record. Its private details are empty until the owner fills them in.
 - **Not built:** uploads by an administrator for a supplier, editing private details as an administrator, emails about company decisions.
+
+## Phase 10 in-app notifications (2026-12-23)
+
+- **Database triggers create them,** so every way to change a record is covered. They are separate from the email queue, which stays as it was.
+- **A row only points to a record.** The page reads titles with the person's own rights. When a supplier or product is hidden again, the notification says it is not available.
+- **Unread events of one kind on one record are one notification** with the latest state. After it is read, the next event is a new one.
+- **A new product is announced once,** at its first publication. Unpublishing and publishing again is no news. Following later brings nothing about older products.
+- **Reading happens after a page opened,** through a small request from the browser. Loading the page on the server does not count, because browsers and Next.js load pages ahead.
+- **The count is asked on each account page and on return to the tab.** There is no live connection.
+- **Kept for 180 days.** Older ones go when the person gets a new one.
+- **Administrators get none.** Their overview has "Needs attention".
+- **Not built:** choosing what to be notified about, notifications about invitations, emails about these events beyond the existing ones.

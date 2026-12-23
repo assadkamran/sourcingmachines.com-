@@ -16,10 +16,11 @@
 | 7 | Complete (2026-12-23), search engine basics |
 | 8 | Complete (2026-12-23), claim links, approval date and old addresses |
 | 9 | Complete (2026-12-23), supplier applications, profiles, favorites and follows |
+| 10 | Complete (2026-12-23), in-app notifications. Favorites and follows came with Phase 9 |
 | 12 | Complete (2026-12-23), admin workspace, built before 9 to 11, then redesigned |
 | 13 | Complete (2026-12-23), analytics |
 
-Phases 7, 8, 9, 12, 13 and the product editor were published to the public demo site on 2026-12-23. Sign-up stays closed there until an email service is connected. Next: the rest of Phase 10 (in-app notifications), then Phase 11. The owner's newer brief is `docs/BLUEPRINT.md`; `docs/GAP_ANALYSIS.md` compares it with the project and holds the order of phases 9 to 15. Before launch: the owner's decisions in `docs/SECURITY.md`, then staging, which is not started; see `docs/STAGING.md`. Technical choices are recorded in `docs/DECISIONS.md`.
+Phases 7 to 10, 12, 13 and the product editor were published to the public demo site on 2026-12-23. Sign-up stays closed there until an email service is connected. Next: Phase 11. The owner's newer brief is `docs/BLUEPRINT.md`; `docs/GAP_ANALYSIS.md` compares it with the project and holds the order of phases 9 to 15. Before launch: the owner's decisions in `docs/SECURITY.md`, then staging, which is not started; see `docs/STAGING.md`. Technical choices are recorded in `docs/DECISIONS.md`.
 
 Build in small phases. Do not ask Claude to generate the whole marketplace in one prompt. Keep every phase local and reviewable.
 
@@ -150,6 +151,11 @@ From the owner's brief of 2026-12-23. It includes favorites and follows from Pha
 - An administrator can require a business license for new applications.
 
 **Accept when:** an unconfirmed email cannot apply; drafts, pending companies, licenses, contact details and unapproved files are private in the pages and in the API; the license rule leaves open applications alone; an approved company cannot publish a listing by itself; a company an administrator prepared is claimed without a second company or moved records.
+
+## Phase 10 — In-app notifications
+A Notifications page with an unread count. Followers hear about a supplier's new product. Buyers hear about replies, quotes and status changes by an administrator. Suppliers hear about requests, buyer messages, status changes and decisions on listings. Owners also hear about decisions on the company, its files and links.
+
+**Accept when:** a product is announced to a follower once; nobody can read, create or change another person's notifications, administrators included; no message text, price or reason is in a notification; opening the record marks it as read; someone who leaves a company loses its notifications.
 
 ## Phase 12 — Admin workspace
 Built before phases 9 to 11 at the owner's request. A sidebar and phone menu, an overview with real figures, what is waiting and recent activity, search and filters on every list, each company's listings and quote requests on its page, and a read-only page of accounts.

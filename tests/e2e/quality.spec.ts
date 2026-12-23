@@ -108,6 +108,7 @@ test("accessibility and phone width: buyer", async ({ page }) => {
   await buyer.signIn(page.context());
   for (const path of [
     "/account",
+    "/account/notifications",
     "/auth/new-password",
     "/buyer/dashboard",
     "/buyer/rfqs",

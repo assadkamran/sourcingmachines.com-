@@ -50,7 +50,8 @@ export default async function BuyerSuppliersPage() {
     },
     {
       title: "Following",
-      intro: "Their newest machinery is listed below.",
+      intro:
+        "You get a notification when they publish a new product. The newest are listed below.",
       empty: "You do not follow anyone yet.",
       rows: follows.data!,
       action: setFollow,

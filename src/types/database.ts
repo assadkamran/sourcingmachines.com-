@@ -344,6 +344,75 @@ export type Database = {
           },
         ];
       };
+      notifications: {
+        Row: {
+          created_at: string;
+          id: string;
+          kind: string;
+          listing_id: string | null;
+          organization_id: string;
+          outcome: string | null;
+          read_at: string | null;
+          recipient_id: string;
+          rfq_id: string | null;
+          side: Database["public"]["Enums"]["rfq_party"];
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          kind: string;
+          listing_id?: string | null;
+          organization_id: string;
+          outcome?: string | null;
+          read_at?: string | null;
+          recipient_id: string;
+          rfq_id?: string | null;
+          side: Database["public"]["Enums"]["rfq_party"];
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          kind?: string;
+          listing_id?: string | null;
+          organization_id?: string;
+          outcome?: string | null;
+          read_at?: string | null;
+          recipient_id?: string;
+          rfq_id?: string | null;
+          side?: Database["public"]["Enums"]["rfq_party"];
+        };
+        Relationships: [
+          {
+            foreignKeyName: "notifications_listing_id_fkey";
+            columns: ["listing_id"];
+            isOneToOne: false;
+            referencedRelation: "listings";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "notifications_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "notifications_recipient_id_fkey";
+            columns: ["recipient_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "notifications_rfq_id_fkey";
+            columns: ["rfq_id"];
+            isOneToOne: false;
+            referencedRelation: "rfqs";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       organization_details: {
         Row: {
           business_address: string | null;
@@ -1052,6 +1121,13 @@ export type Database = {
           manufacturers: string[];
           provinces: string[];
         }[];
+      };
+      mark_notifications_read: {
+        Args: {
+          record_id?: string;
+          record_side?: Database["public"]["Enums"]["rfq_party"];
+        };
+        Returns: number;
       };
       my_invitations: {
         Args: Record<PropertyKey, never>;

@@ -67,6 +67,7 @@ It cannot send real email. Changes to the auth settings or email templates need 
 | Page | For |
 | --- | --- |
 | `/account` | Profile, password, company invitations |
+| `/account/notifications` | What happened to your requests, listings and followed suppliers |
 | `/buyer/dashboard` | Your latest quote requests |
 | `/buyer/rfqs`, `/buyer/rfqs/[id]` | All requests you sent; read, reply, mark as negotiating, close or cancel |
 | `/supplier/rfqs`, `/supplier/rfqs/[id]` | Requests your approved companies received; reply and send quotes |

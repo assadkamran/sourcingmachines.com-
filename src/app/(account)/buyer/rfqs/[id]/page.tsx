@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ActionForm } from "@/components/forms/action-form";
 import { Conversation, RequestFacts } from "@/components/rfqs/conversation";
+import { MarkRead } from "@/components/notifications/read";
 import { MessageForm } from "@/components/rfqs/message-form";
 import { linkStyles, PageHeading, Panel, Status } from "@/components/ui/panels";
 import { replyAsBuyer, setOwnRfqStatus } from "@/features/rfqs/actions";
@@ -42,6 +43,7 @@ export default async function BuyerRfqPage({
 
   return (
     <>
+      <MarkRead record={rfq.id} side="buyer" />
       <PageHeading title={rfq.listing_title}>
         <Status value={rfq.status} />
       </PageHeading>
@@ -58,8 +60,8 @@ export default async function BuyerRfqPage({
           >
             Request sent to {supplier}. Your reference is{" "}
             <strong className="font-semibold">{rfq.reference}</strong>. The
-            answer will appear on this page. We do not send emails yet, so check
-            back here.
+            answer will appear on this page. You will also find it under
+            Notifications. We do not send emails yet.
           </p>
         )}
         <Panel

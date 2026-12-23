@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { MarkRead } from "@/components/notifications/read";
 import { notFound } from "next/navigation";
 import { CompanyFacts } from "@/components/suppliers/company-facts";
 import { buttonStyles } from "@/components/ui/button-styles";
@@ -228,6 +229,7 @@ export default async function CompanyPage({
 
   return (
     <>
+      <MarkRead record={id} side="supplier" />
       <PageHeading title={company.data!.name}>
         <Status value={company.data!.status} />
       </PageHeading>

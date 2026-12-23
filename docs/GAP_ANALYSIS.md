@@ -13,7 +13,7 @@ Checked on 2026-12-23 against the code, migrations and local database. The brief
 | 5 Admin workspace | Mostly. The workspace was added in Phase 12, analytics in Phase 13. Articles are missing |
 | 6 Articles | Missing |
 | 7 Analytics | Added in Phase 13, except articles, favorites, filter use and click-through by placement |
-| 8 Customer flows | Done. Favorites and follows were added in Phase 9 |
+| 8 Customer flows | Done. Favorites and follows were added in Phase 9, notifications in Phase 10 |
 | 9 Local development and security | Done locally. Launch items are in `docs/SECURITY.md` |
 | 10 SEO | Basics done in Phase 7, old addresses in Phase 8. Custom SEO text and Merchant Center are missing |
 | 12 Guided decisions | See the table at the end |
@@ -45,7 +45,6 @@ Keep the existing names. Renaming would touch every rule and test for no gain.
 ## Missing or inconsistent
 
 - **Archived companies:** there is no `archived` status for a company.
-- **In-app notifications:** missing, also for new machinery of followed suppliers. The page of followed suppliers lists it.
 - **Articles, `/insights`, Merchant Center feed:** missing.
 - **Availability** and custom SEO text on listings: missing.
 - **Quote withdrawal, acceptance and decline:** missing. A changed offer is a new quote.
@@ -60,7 +59,7 @@ Each phase is small and leaves existing records, ids and addresses as they are.
 | 7 | Search engine basics | None. Done |
 | 8 | Claim invitations, approval date, redirects from old addresses | Yes. Done |
 | 9 | Supplier application details, private files, public profile, favorites and follows | Yes. Done |
-| 10 | In-app notifications | Yes |
+| 10 | In-app notifications | Yes. Done |
 | 11 | Articles at `/insights`, custom SEO text | Yes |
 | 12 | Done, before 9 to 11: admin workspace with sidebar, needs attention, recent activity, better filters, accounts | Little |
 | 13 | Done: first-party analytics, details kept for 90 days | Yes |
@@ -74,7 +73,7 @@ Each phase is small and leaves existing records, ids and addresses as they are.
 | Buyer details | Supplier sees name, company and country, and the form says so | Keep |
 | Product data per category | Free label and value pairs | Suggest labels per category, no form builder |
 | Quotes | Final once sent; a new quote replaces it | If acceptance is added, it records interest and is not a contract |
-| Notifications | Local email only | In-app first, in Phase 10 |
+| Notifications | In-app since Phase 10, local email | Email preferences come with the email service |
 | Trust | Approval means "reviewed", and the site says so | Keep. No badges |
 | Lost owner | Admin can add and remove members with a reason | Write down what proof is needed before launch |
 | Reports and blocking | Admin can suspend listings and companies | Report button in Phase 15 |

@@ -166,6 +166,7 @@ export const config = {
     "/admin",
     "/admin/:path*",
     "/account",
+    "/account/:path*",
     "/auth/:path*",
     "/buyer/:path*",
     "/supplier/:path*",

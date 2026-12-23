@@ -7,6 +7,7 @@ import {
   TextField,
 } from "@/components/forms/fields";
 import { Conversation, RequestFacts } from "@/components/rfqs/conversation";
+import { MarkRead } from "@/components/notifications/read";
 import { MessageForm } from "@/components/rfqs/message-form";
 import { linkStyles, PageHeading, Panel, Status } from "@/components/ui/panels";
 import { replyAsSupplier, sendQuote } from "@/features/rfqs/actions";
@@ -48,6 +49,7 @@ export default async function SupplierRfqPage({
 
   return (
     <>
+      <MarkRead record={rfq.id} side="supplier" />
       <PageHeading title={rfq.listing_title}>
         <Status value={rfq.status} />
       </PageHeading>

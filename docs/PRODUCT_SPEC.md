@@ -37,6 +37,7 @@ Help international buyers find machinery offered by China-based suppliers and in
 | Read an RFQ and its conversation | No | Own | Sent to own company | Sent to own company | All, read only |
 | Reply to an RFQ | No | Own | Sent to own company | Sent to own company | No |
 | Change RFQ status | No | Own | No (first reply marks it replied) | No (same) | Yes, with reason |
+| Read and mark notifications | No | Own | Own | Own | Own |
 | Read the audit log | No | No | No | No | Yes |
 | Make someone an admin | No | No | No | No | No, server only |
 
@@ -94,13 +95,13 @@ Required: title, category, supplier organization, condition (new/used/refurbishe
 - `/auth/sign-up`, `/auth/sign-in`, password reset
 - `/buyer/dashboard`, `/buyer/rfqs`, `/buyer/rfqs/[id]`
 - `/supplier/onboarding`, `/supplier/dashboard`, `/supplier/listings`, `/supplier/rfqs`, `/supplier/rfqs/[id]`
-- `/supplier/company/[id]` application and company settings, with `/preview`; `/buyer/suppliers` favorites and follows
+- `/supplier/company/[id]` application and company settings, with `/preview`; `/buyer/suppliers` favorites and follows; `/account/notifications`
 - `/admin/suppliers/[id]?tab=application`, `/admin/suppliers/settings`
 - `/admin` moderation dashboard and review queues
 - `/about`, `/contact`, `/privacy`, `/terms`
 
 ## Data entities
-`profiles`, `organizations`, `organization_members`, `categories`, `listings`, `listing_images`, `rfqs`, `rfq_messages_or_quotes`, `organization_details` (private), `organization_files`, `organization_links`, `supplier_settings`, `supplier_favorites`, `supplier_follows`, `admin_audit_events`. Keep role membership and supplier ownership explicit. Use UUIDs, timestamps, slugs, foreign keys, and status enums/check constraints.
+`profiles`, `organizations`, `organization_members`, `categories`, `listings`, `listing_images`, `rfqs`, `rfq_messages_or_quotes`, `organization_details` (private), `organization_files`, `organization_links`, `supplier_settings`, `supplier_favorites`, `supplier_follows`, `notifications`, `admin_audit_events`. Keep role membership and supplier ownership explicit. Use UUIDs, timestamps, slugs, foreign keys, and status enums/check constraints.
 
 ## Non-functional requirements
 - Mobile-first, accessible, clear B2B visual design; English first, leave a path for Chinese/other languages later.
