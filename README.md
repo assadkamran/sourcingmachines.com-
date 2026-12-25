@@ -1,6 +1,6 @@
 # SourcingMachines.com
 
-China-focused B2B machinery sourcing marketplace. Buyers discover machinery and send quote requests; approved suppliers manage company profiles and listings; administrators review suppliers, listings, and enquiries.
+Worldwide B2B machinery sourcing marketplace. Suppliers from any country can join. Buyers discover machinery and send quote requests; approved suppliers manage company profiles and listings; administrators review suppliers, listings, and enquiries.
 
 ## MVP scope
 
@@ -142,8 +142,9 @@ https://sourcingmachines.com and https://preview.sourcingmachines.com show the s
 ```bash
 bash scripts/preview-database.sh   # start it, or apply new migrations
 bash scripts/deploy-preview.sh     # build and publish; rolls back if it does not start
+bash scripts/connect-email.sh      # save the Brevo login after a test email; then run preview-database.sh
 ```
 
-New accounts are closed there and no emails are sent. The two test accounts and the administrator are in `/root/.sourcingmachines-preview-accounts`.
+New accounts are closed there. Brevo is connected since 2026-12-24 and sends confirmation and password emails only; this does not open sign-up. Changed settings restart the database, so the site has no data for about a minute. The two test accounts and the administrator are in `/root/.sourcingmachines-preview-accounts`.
 
 `/admin` is on, set by `/etc/systemd/system/sourcingmachines-preview.service.d/admin.conf`. To close it, delete that file, then run `systemctl daemon-reload` and `systemctl restart sourcingmachines-preview`. `pnpm admin:grant` and `pnpm admin:reset-code` change only the local database, not the preview.

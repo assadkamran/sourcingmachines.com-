@@ -221,7 +221,7 @@ The site uses Archivo, stored in `src/app/fonts` under the SIL Open Font License
 - **Two tables for a company.** `organizations` holds what may become public. `organization_details` holds what is private. A mistake in a page cannot show a column the visitor role cannot read.
 - **Changes go through functions** (`save_company`, `submit_company`, `withdraw_company`, `admin_review_company`). They check the role, the state and what is missing. The earlier `register_company` is closed.
 - **A draft needs a name and a country.** The database lists what else is missing, and the page shows that list.
-- **Suppliers choose their country,** China first. Earlier only China was possible.
+- **Suppliers choose their country.** Earlier only China was possible. No country is preselected since 2026-12-24.
 - **The license rule is copied to each application when it starts,** so changing it does not affect open ones.
 - **A registration number is unique per country** among companies in review or approved. Spaces, dots, slashes, hyphens and capitals are ignored. An administrator also sees companies with the same number.
 - **Approving a company does not approve its files.** Each file and link has its own decision. Hiding one and asking again means a new review.
@@ -273,3 +273,19 @@ The site uses Archivo, stored in `src/app/fonts` under the SIL Open Font License
 - **"Save anyway" covers the products that were shown.** If the title is changed to match another one, the warning comes again. The Enter key does not skip it.
 - **Only when a product is added.** Changing an existing one gives no warning.
 - **If the check fails,** the product is saved without it.
+
+## Suppliers worldwide (2026-12-24)
+
+- **The owner decided** that suppliers from any country can join. The site no longer says its machinery is from China.
+- **No country is preselected** when a company is added. A new listing starts with the country of its company and can be changed.
+- **Search knows every country name** in English, as a whole word. Earlier it knew only China.
+- **The location filter** still lists provinces and regions, without a filter by country.
+
+## Account emails through Brevo (2026-12-24)
+
+- **The owner chose Brevo** for confirmation and password emails on the live site. Connected to the live site on 2026-12-24, with `no-reply@sourcingmachines.com` as the sender. Sign-up stays closed.
+- **The key stays on the server,** in a file only root can read. It is typed into `scripts/connect-email.sh`, which saves it only after Brevo accepted a test email.
+- **Connecting does not open sign-up.** That is a separate step the owner approves.
+- **Links in emails** lead to sourcingmachines.com, no longer to the preview address.
+- **Limits:** 30 account emails an hour for the whole site, one a minute to the same person.
+- **Click tracking** by Brevo rewrites links, also the ones that confirm an account. Turn it off or anonymize it in Brevo where the account allows.
