@@ -145,6 +145,6 @@ bash scripts/deploy-preview.sh     # build and publish; rolls back if it does no
 bash scripts/connect-email.sh      # save the Brevo login after a test email; then run preview-database.sh
 ```
 
-New accounts are closed there. Brevo is connected since 2026-12-24 and sends confirmation and password emails only; this does not open sign-up. Changed settings restart the database, so the site has no data for about a minute. The two test accounts and the administrator are in `/root/.sourcingmachines-preview-accounts`.
+New accounts are open there since 2026-12-25, set by `SIGN_UP_OPEN` in `scripts/preview-database.sh`. Payments are off. Brevo is connected since 2026-12-24 and sends confirmation and password emails only. Changed settings restart the database, so the site has no data for about a minute. The two test accounts and the administrator are in `/root/.sourcingmachines-preview-accounts`.
 
 `/admin` is on, set by `/etc/systemd/system/sourcingmachines-preview.service.d/admin.conf`. To close it, delete that file, then run `systemctl daemon-reload` and `systemctl restart sourcingmachines-preview`. `pnpm admin:grant` and `pnpm admin:reset-code` change only the local database, not the preview.

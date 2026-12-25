@@ -6,6 +6,9 @@ set -euo pipefail
 umask 077
 cd "$(dirname "$0")/.."
 home=/opt/sourcingmachines-preview-db
+# Whether people can create accounts. The owner opened this on 2026-12-25. To close it, set
+# false, run this script and then scripts/deploy-preview.sh.
+export SIGN_UP_OPEN=true
 mkdir -p "$home/supabase"
 if [ ! -f "$home/keys.env" ]; then
   {
@@ -49,6 +52,6 @@ pnpm -s supabase --workdir "$home" migration up >>"$home/start.log" 2>&1
 {
   echo "NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:55321"
   echo "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=$PREVIEW_PUBLISHABLE_KEY"
-  echo "NEXT_PUBLIC_SIGN_UP_CLOSED=true"
+  [ "$SIGN_UP_OPEN" = true ] || echo "NEXT_PUBLIC_SIGN_UP_CLOSED=true"
 } >"$home/site.env"
 echo "The preview database is running on 127.0.0.1:55321."

@@ -23,8 +23,9 @@ change('"project_id": "sourcingmachines"', '"project_id": "sourcingmachines-prev
 # Links in emails start with this address.
 change('"site_url": "http://localhost:3400"', '"site_url": "https://sourcingmachines.com",\n    "jwt_secret": "env(PREVIEW_JWT_SECRET)",\n    "publishable_key": "env(PREVIEW_PUBLISHABLE_KEY)",\n    "secret_key": "env(PREVIEW_SECRET_KEY)"')
 change('"additional_redirect_urls": ["http://127.0.0.1:3400"]', '"additional_redirect_urls": []')
-# New accounts stay closed, also with an email service, until the owner opens them.
-change('"enable_signup": true', '"enable_signup": false')
+# Open only when scripts/preview-database.sh says so and emails can confirm the address.
+if os.environ.get("SIGN_UP_OPEN") != "true" or not os.environ.get("SMTP_USER"):
+    change('"enable_signup": true', '"enable_signup": false')
 for port in (54320, 54321, 54322, 54323, 54324, 54327, 54329):
     text = re.sub(rf'^(\s*"[a-z_]*port": ){port}\b', rf"\g<1>{port + 1000}", text, flags=re.M)
 text = text.replace('"inspector_port": 8083', '"inspector_port": 8093')

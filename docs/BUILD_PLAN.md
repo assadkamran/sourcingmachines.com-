@@ -23,7 +23,7 @@
 | 14 | On hold (2026-12-23). Google requires that a product can be bought online |
 | Checkout | Stages 1 and 2 of 5 built (2026-12-23), local copy only. Stage 2 waits for a Stripe test key to be tried for real. The code of stage 1 is on the public site, switched off. See `docs/CHECKOUT_PLAN.md` |
 
-Phases 7 to 13 and the product editor were published to the public demo site on 2026-12-23. Brevo is connected for account emails since 2026-12-24. Sign-up stays closed there until the owner approves opening it. Next: try stage 2 with a Stripe test key, then stage 3 or Phase 15. The owner's newer brief is `docs/BLUEPRINT.md`; `docs/GAP_ANALYSIS.md` compares it with the project and holds the order of phases 9 to 15. Before launch: the owner's decisions in `docs/SECURITY.md`, then staging, which is not started; see `docs/STAGING.md`. Technical choices are recorded in `docs/DECISIONS.md`.
+Phases 7 to 13 and the product editor were published to the public demo site on 2026-12-23. Brevo is connected for account emails since 2026-12-24. The owner opened sign-up there on 2026-12-25. Payments stay off: only test payments are built. Next: try stage 2 with a Stripe test key, then stage 3 or Phase 15. The owner's newer brief is `docs/BLUEPRINT.md`; `docs/GAP_ANALYSIS.md` compares it with the project and holds the order of phases 9 to 15. Before launch: the owner's decisions in `docs/SECURITY.md`, then staging, which is not started; see `docs/STAGING.md`. Technical choices are recorded in `docs/DECISIONS.md`.
 
 Build in small phases. Do not ask Claude to generate the whole marketplace in one prompt. Keep every phase local and reviewable.
 
@@ -179,10 +179,10 @@ First-party counts at `/admin/analytics`: visits, searches, machine and supplier
 Built 2026-12-23 at the owner's request: tabs in the listing form, features, and specifications in sections with an HTML view.
 
 ### Supplier directory
-Built 2026-12-23, local copy only. `/suppliers` lists the approved companies. Before, that address was a 404: only `/suppliers/[slug]` existed and nothing linked to the list.
+Built 2026-12-23, public since 2026-12-25. `/suppliers` lists the approved companies. Before, that address was a 404: only `/suppliers/[slug]` existed and nothing linked to the list.
 
 ### Same-product warning
-Built 2026-12-23, local copy only. A supplier, or an administrator adding for that supplier, is warned before saving a product the company already has, and can save it anyway.
+Built 2026-12-23, public since 2026-12-25. A supplier, or an administrator adding for that supplier, is warned before saving a product the company already has, and can save it anyway.
 
 ### Suppliers worldwide
 Built 2026-12-24 at the owner's request. Companies from any country can join, no country is preselected, and search knows every country name. See `docs/DECISIONS.md`.

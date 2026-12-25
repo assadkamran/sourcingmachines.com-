@@ -283,9 +283,9 @@ The site uses Archivo, stored in `src/app/fonts` under the SIL Open Font License
 
 ## Account emails through Brevo (2026-12-24)
 
-- **The owner chose Brevo** for confirmation and password emails on the live site. Connected to the live site on 2026-12-24, with `no-reply@sourcingmachines.com` as the sender. Sign-up stays closed.
+- **The owner chose Brevo** for confirmation and password emails on the live site. Connected to the live site on 2026-12-24, with `no-reply@sourcingmachines.com` as the sender.
 - **The key stays on the server,** in a file only root can read. It is typed into `scripts/connect-email.sh`, which saves it only after Brevo accepted a test email.
-- **Connecting does not open sign-up.** That is a separate step the owner approves.
+- **Connecting did not open sign-up.** The owner opened it separately on 2026-12-25. `SIGN_UP_OPEN` in `scripts/preview-database.sh` closes it again.
 - **Links in emails** lead to sourcingmachines.com, no longer to the preview address.
 - **Limits:** 30 account emails an hour for the whole site, one a minute to the same person.
 - **Click tracking** by Brevo rewrites links, also the ones that confirm an account. Turn it off or anonymize it in Brevo where the account allows.
