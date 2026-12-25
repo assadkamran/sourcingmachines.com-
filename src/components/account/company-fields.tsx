@@ -73,8 +73,9 @@ export function CompanyFields({
             name="country_code"
             label="Country *"
             required
-            defaultValue={company?.country_code ?? "CN"}
+            defaultValue={company?.country_code ?? ""}
           >
+            <option value="">Choose the country</option>
             {countries.map(({ code, name }) => (
               <option key={code} value={code}>
                 {name}

@@ -43,7 +43,7 @@ export async function generateMetadata({
     title,
     description:
       category.description ||
-      `${title}. Browse machinery from suppliers in China, compare condition, location and specifications, and request a quote.`,
+      `${title}. Browse machinery from suppliers worldwide, compare condition, location and specifications, and request a quote.`,
     search: { title: category.seoTitle, description: category.seoDescription },
     path: `/categories/${category.slug}`,
     image: category.image ?? undefined,

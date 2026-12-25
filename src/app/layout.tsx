@@ -12,18 +12,18 @@ const archivo = localFont({
 
 const { openGraph, twitter } = pageMetadata({
   title: siteName,
-  description: "Industrial machinery from suppliers in China.",
+  description: "Industrial machinery from suppliers worldwide.",
   path: "/",
 });
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "SourcingMachines: industrial machinery from China",
+    default: "SourcingMachines: industrial machinery worldwide",
     template: "%s | SourcingMachines",
   },
   description:
-    "A marketplace being built to help international buyers find industrial machinery from suppliers in China and request quotes.",
+    "A marketplace being built to help buyers find industrial machinery from suppliers around the world and request quotes.",
   // Pages with their own sharing text replace this.
   openGraph: { ...openGraph, url: undefined },
   twitter,

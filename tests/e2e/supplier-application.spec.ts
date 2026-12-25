@@ -78,6 +78,7 @@ test("an application from sign-up to an approved public profile", async ({
 
   // An unfinished draft is kept and says what is missing.
   await page.getByLabel("Company name").fill(name);
+  await page.getByLabel("Country *").selectOption("DE");
   await page.getByRole("button", { name: "Save draft and continue" }).click();
   await page.waitForURL(/\/supplier\/company\/[0-9a-f-]{36}$/);
   const id = page.url().split("/").pop()!;

@@ -1,6 +1,11 @@
 import { SeoFields } from "@/components/admin/seo-fields";
 import type { Database } from "@/types/database";
-import { TextAreaField, TextField } from "@/components/forms/fields";
+import {
+  SelectField,
+  TextAreaField,
+  TextField,
+} from "@/components/forms/fields";
+import { countries } from "@/lib/utils/countries";
 
 type Supplier = Database["public"]["Tables"]["organizations"]["Row"];
 
@@ -31,19 +36,25 @@ export function SupplierFields({ supplier }: { supplier?: Supplier }) {
         />
         <TextField
           name="province"
-          label="Province"
+          label="Province or region"
           maxLength={80}
           defaultValue={supplier?.province ?? ""}
         />
         {!supplier && (
           <>
-            <TextField
+            <SelectField
               name="country_code"
-              label="Country code"
+              label="Country"
               required
-              maxLength={2}
-              defaultValue="CN"
-            />
+              defaultValue=""
+            >
+              <option value="">Choose the country</option>
+              {countries.map(({ code, name }) => (
+                <option key={code} value={code}>
+                  {name}
+                </option>
+              ))}
+            </SelectField>
             <TextField
               name="slug"
               label="Web address"

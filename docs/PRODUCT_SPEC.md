@@ -1,7 +1,7 @@
 # Product specification
 
 ## Product goal
-Help international buyers find machinery offered by China-based suppliers and initiate a structured quote conversation. The marketplace earns trust through clear product details, supplier review, and traceable enquiries.
+Help buyers find machinery offered by suppliers from any country and initiate a structured quote conversation. The marketplace earns trust through clear product details, supplier review, and traceable enquiries.
 
 ## Roles
 - **Visitor:** browse published listings and public supplier information; search and filter; start registration. No dashboards, private data or RFQs.

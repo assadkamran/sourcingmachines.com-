@@ -22,7 +22,7 @@ The user has reported that the existing local project has completed supplier onb
 
 ## 1. Product
 
-SourcingMachines.com is a China-focused B2B industrial machinery marketplace. Buyers discover machinery offered by suppliers, compare clear product details, and request quotes. Admins operate the marketplace. Suppliers can manage their company account and products after receiving access. China is the sourcing market; it does not imply Chinese-language support. Product visibility in Google Search and Google Merchant Center (including free product listings, where eligible) is a business requirement, but placement is controlled by Google's eligibility and ranking systems and cannot be guaranteed.
+SourcingMachines.com is a worldwide B2B industrial machinery marketplace. Buyers discover machinery offered by suppliers, compare clear product details, and request quotes. Admins operate the marketplace. Suppliers can manage their company account and products after receiving access. Suppliers from any country can join (owner, 2026-12-24; earlier only China was the sourcing market). Product visibility in Google Search and Google Merchant Center (including free product listings, where eligible) is a business requirement, but placement is controlled by Google's eligibility and ranking systems and cannot be guaranteed.
 
 MVP language: the interface, public pages, supplier profiles, articles, product listings, and buyer/supplier messages are English only. Do not build Chinese listings, translations, bilingual fields, or language switching now. Keep implementation reasonably translation-ready for a later phase, but do not add localization UI or workflows to the MVP.
 

@@ -29,7 +29,7 @@ export const getMemberships = cache(async () => {
   const { supabase, user } = await requireUser("/supplier/dashboard");
   const { data, error } = await supabase
     .from("organization_members")
-    .select("role, organizations(id, slug, name, status)")
+    .select("role, organizations(id, slug, name, status, country_code)")
     // Colleagues are visible too, so ask for this person only.
     .eq("user_id", user.id)
     .order("created_at");

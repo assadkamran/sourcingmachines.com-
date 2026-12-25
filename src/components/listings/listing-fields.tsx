@@ -28,10 +28,13 @@ export async function ListingFields({
   supabase,
   listing,
   isSupplier = false,
+  defaultCountry = "",
 }: {
   supabase: SupabaseClient<Database>;
   listing?: Listing;
   isSupplier?: boolean;
+  // For a new listing: the country of the company, which can be changed.
+  defaultCountry?: string;
 }) {
   const { data: categories, error } = await supabase
     .from("categories")
@@ -196,7 +199,7 @@ export async function ListingFields({
             />
             <TextField
               name="province"
-              label="Province"
+              label="Province or region"
               maxLength={80}
               defaultValue={listing?.province ?? ""}
             />
@@ -204,8 +207,9 @@ export async function ListingFields({
               name="country_code"
               label="Country"
               required
-              defaultValue={listing?.country_code ?? "CN"}
+              defaultValue={listing?.country_code ?? defaultCountry}
             >
+              <option value="">Choose the country</option>
               {countries.map(({ code, name }) => (
                 <option key={code} value={code}>
                   {name}

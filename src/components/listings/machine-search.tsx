@@ -140,7 +140,7 @@ export async function MachineSearch({
               defaultValue={location}
               className={`select-arrow ${fieldStyles}`}
             >
-              <option value="">Any province</option>
+              <option value="">Any province or region</option>
               {filterOptions.locations.map((name) => (
                 <option key={name} value={name}>
                   {name}

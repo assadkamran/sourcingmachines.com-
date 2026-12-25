@@ -17,10 +17,10 @@ import { getLatestListings } from "@/features/listings/queries";
 import { absoluteUrl, pageMetadata, siteName, siteUrl } from "@/lib/seo";
 
 export const metadata = pageMetadata({
-  title: "SourcingMachines: industrial machinery from China",
+  title: "SourcingMachines: industrial machinery worldwide",
   isFullTitle: true,
   description:
-    "Find industrial machinery from suppliers in China, compare condition, location and specifications, and request a quote from the supplier.",
+    "Find industrial machinery from suppliers worldwide, compare condition, location and specifications, and request a quote from the supplier.",
   path: "/",
 });
 
@@ -180,7 +180,7 @@ export default function Home() {
               id="hero-heading"
               className="max-w-[20ch] text-4xl leading-[1.05] font-bold tracking-tight text-balance sm:text-5xl lg:text-[3.5rem]"
             >
-              Source industrial machinery from China
+              Source industrial machinery worldwide
             </h1>
             <p className="mt-5 max-w-[54ch] text-lg leading-relaxed text-machine-soft">
               Search by machine type and compare the details that matter. Then

@@ -9,3 +9,18 @@ export const countryCodes =
 export const countries = countryCodes
   .map((code) => ({ code, name: countryName(code) }))
   .toSorted((a, b) => a.name.localeCompare(b.name, "en"));
+
+// "germany" gives DE and "united" gives several. Whole words only, so "can" does not
+// find Canada, and no short ones, so "new lathe" does not find New Zealand.
+export function countryCodesForWord(word: string): string[] {
+  const singular = (text: string) => text.replace(/s$/, "");
+  const wanted = singular(word.toLowerCase());
+  if (wanted.length < 4) return [];
+  return countries
+    .filter(({ name }) =>
+      (name.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []).some(
+        (part) => singular(part) === wanted,
+      ),
+    )
+    .map(({ code }) => code);
+}

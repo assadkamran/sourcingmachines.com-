@@ -6,15 +6,15 @@ import { pageMetadata } from "@/lib/seo";
 export const metadata = pageMetadata({
   title: "About",
   description:
-    "SourcingMachines is being built to help international buyers find industrial machinery from suppliers in China and start a clear quote conversation.",
+    "SourcingMachines is being built to help buyers find industrial machinery from suppliers around the world and start a clear quote conversation.",
   path: "/about",
 });
 
 export default function AboutPage() {
   return (
     <NoticePage
-      title="A marketplace for machinery from China"
-      intro="SourcingMachines is being built to help international buyers find industrial machinery from suppliers in China and start a clear quote conversation."
+      title="A worldwide marketplace for machinery"
+      intro="SourcingMachines is being built to help buyers find industrial machinery from suppliers around the world and start a clear quote conversation."
     >
       <div className="mt-6 max-w-[60ch] space-y-5 text-lg leading-relaxed text-ink-soft">
         <p>

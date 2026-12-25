@@ -62,7 +62,11 @@ export default async function NewSupplierListingPage({
               </>
             )}
             <EditorTabs label="Listing" tabs={[...listingTabs]}>
-              <ListingFields supabase={supabase} isSupplier />
+              <ListingFields
+                supabase={supabase}
+                isSupplier
+                defaultCountry={selected.country_code}
+              />
             </EditorTabs>
           </ActionForm>
         </Panel>

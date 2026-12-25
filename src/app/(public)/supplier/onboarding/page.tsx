@@ -20,7 +20,7 @@ export default function SupplierOnboardingPage() {
   return (
     <NoticePage
       title="Register your company"
-      intro="For companies that supply machinery, mainly from China. An administrator reviews every company before it is public. Approval means the submission was reviewed. It does not certify the company."
+      intro="For companies in any country that supply machinery. An administrator reviews every company before it is public. Approval means the submission was reviewed. It does not certify the company."
     >
       <div className="mt-8 grid max-w-3xl gap-6">
         <Suspense fallback={<p role="status">Loading</p>}>

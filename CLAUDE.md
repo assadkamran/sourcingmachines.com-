@@ -1,7 +1,7 @@
 # Claude Code project instructions
 
 ## Product
-Build SourcingMachines.com: a responsive, China-focused B2B marketplace that connects machinery buyers with suppliers. It discovers products and creates RFQs. Since 2026-12-23 the owner also wants a checkout for chosen fixed-price products, with SourcingMachines as the seller: follow `docs/CHECKOUT_PLAN.md` and its stages.
+Build SourcingMachines.com: a responsive, worldwide B2B marketplace that connects machinery buyers with suppliers from any country. It discovers products and creates RFQs. Since 2026-12-23 the owner also wants a checkout for chosen fixed-price products, with SourcingMachines as the seller: follow `docs/CHECKOUT_PLAN.md` and its stages.
 
 ## How to work
 - Read `README.md`, `docs/PRODUCT_SPEC.md`, and `docs/BUILD_PLAN.md` before editing.

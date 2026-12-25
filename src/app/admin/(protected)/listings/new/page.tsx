@@ -17,12 +17,12 @@ export default async function NewListingPage({
   const { supabase } = await requireAdmin();
   const { data: suppliers, error } = await supabase
     .from("organizations")
-    .select("id, name, status")
+    .select("id, name, status, country_code")
     .order("name");
   if (error) throw error;
   // Set when coming from a supplier's page.
   const wanted = (await searchParams).supplier;
-  const chosen = suppliers.find(({ id }) => id === wanted)?.id;
+  const chosen = suppliers.find(({ id }) => id === wanted);
 
   return (
     <div className="max-w-3xl">
@@ -39,7 +39,7 @@ export default async function NewListingPage({
             name="organization_id"
             label="Supplier that owns this listing"
             required
-            defaultValue={chosen ?? ""}
+            defaultValue={chosen?.id ?? ""}
           >
             <option value="">Choose</option>
             {suppliers.map(({ id, name, status }) => (
@@ -49,7 +49,10 @@ export default async function NewListingPage({
             ))}
           </SelectField>
           <EditorTabs label="Listing" tabs={[...listingTabs]}>
-            <ListingFields supabase={supabase} />
+            <ListingFields
+              supabase={supabase}
+              defaultCountry={chosen?.country_code}
+            />
           </EditorTabs>
         </ActionForm>
       </Panel>

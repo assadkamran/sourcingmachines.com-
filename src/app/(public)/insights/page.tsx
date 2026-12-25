@@ -7,7 +7,7 @@ import { isRefined, pageMetadata } from "@/lib/seo";
 import { pageNumber } from "@/lib/validation/machine-search";
 
 const intro =
-  "Sourcing guides, company news and updates about industrial machinery from China.";
+  "Sourcing guides, company news and updates about industrial machinery.";
 
 export async function generateMetadata({
   searchParams,

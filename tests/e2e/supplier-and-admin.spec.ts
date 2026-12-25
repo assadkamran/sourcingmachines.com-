@@ -46,6 +46,7 @@ test("a supplier registers, gets approved and publishes a listing", async ({
 
   await page.goto("/supplier/onboarding");
   await page.getByLabel("Company name").fill(companyName);
+  await page.getByLabel("Country *").selectOption("CN");
   await page.getByLabel("City").fill("Wuxi");
   await page.getByLabel("Company registration number").fill(`E2E ${unique()}`);
   await page.getByLabel("Full name").fill("Olga Owner");

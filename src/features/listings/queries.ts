@@ -2,6 +2,7 @@ import { cache } from "react";
 import { getAllCategories } from "@/features/categories/queries";
 import { allRows } from "@/lib/supabase/all-rows";
 import { createPublicClient } from "@/lib/supabase/public";
+import { countryCodesForWord } from "@/lib/utils/countries";
 import { countryName } from "@/lib/utils/format-listing";
 import { isSelling } from "@/lib/payments/provider";
 import type { Listing, ListingPage, ListingSearch } from "./types";
@@ -182,7 +183,9 @@ export async function searchListings({
     ];
     for (const value of ["new", "used", "refurbished"])
       if (value.startsWith(term)) matches.push(`condition.eq.${value}`);
-    if ("china".startsWith(term)) matches.push("country_code.eq.CN");
+    const inCountries = countryCodesForWord(term);
+    if (inCountries.length)
+      matches.push(`country_code.in.(${inCountries.join(",")})`);
     const inCategories = categories.filter(
       ({ name, parentId }) =>
         toWords(name).some((word) => word.startsWith(term)) ||
